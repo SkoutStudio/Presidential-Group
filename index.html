@@ -792,6 +792,15 @@ footer .copy-btn{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;fo
   .hz .tall img{transform:none}
   .hz .copy{width:auto;padding-right:0;margin-bottom:0;align-self:stretch}
 }
+
+.dn{position:absolute;left:max(46px, env(safe-area-inset-left,0px));bottom:calc(5vh + env(safe-area-inset-bottom,0px));display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(6,16,28,.38);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity 1s 2.8s;z-index:2}
+body.opened .dn{opacity:var(--to,1)}
+body.settled .dn{transition-delay:0s;transition-duration:.15s}
+.dn button{font:inherit;color:#fff;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;padding:8px 13px;border-radius:999px;opacity:.7;transition:background .3s,color .3s,opacity .3s}
+.dn button span{font-size:12px;letter-spacing:0;margin-right:3px}
+.dn button[aria-pressed="true"]{background:#fff;color:var(--navy);opacity:1}
+.dn button:hover{opacity:1}
+@media (max-width:760px){ .dn{left:50%;transform:translateX(-50%);bottom:calc(5vh + 150px + env(safe-area-inset-bottom,0px))} .dn button{padding:7px 11px;font-size:9px} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
 
@@ -826,6 +835,7 @@ footer .copy-btn{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;fo
       <div class="shade"></div>
       <h1 class="title"><span class="d">Presidential</span><span class="sc">Group</span></h1>
       <span class="flank l d">Where time</span><span class="flank r d">slows down</span>
+      <div class="dn" role="group" aria-label="Μέρα ή νύχτα"><button type="button" data-dn="day" aria-pressed="true"><span aria-hidden="true">☀</span> Μέρα</button><button type="button" data-dn="night" aria-pressed="false"><span aria-hidden="true">☾</span> Νύχτα</button></div>
       <a class="circ" href="#residences" style="color:#fff">
         <svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="64" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-dasharray="110 16 3 16"/></svg>
         Δες τις<br>κατοικίες</a>
@@ -1086,8 +1096,13 @@ const hero = document.getElementById('hero');
 // Approximate sunset hour in the North Aegean for each month (local time).
 const SUNSET = [17.4, 17.9, 18.4, 20.0, 20.5, 20.9, 20.9, 20.5, 19.8, 19.0, 17.4, 17.2];
 const SUNRISE = [7.6, 7.3, 6.7, 7.1, 6.5, 6.2, 6.3, 6.7, 7.1, 7.5, 7.0, 7.4];
-const applyTimeOfDay = () => { const d = new Date(), h = d.getHours() + d.getMinutes()/60, m = d.getMonth();
-  hero.classList.toggle('is-night', h >= SUNSET[m] + .6 || h < SUNRISE[m]); };
+let manualNight = null;
+const setHeroNight = on => { hero.classList.toggle('is-night', on);
+  document.querySelectorAll('.dn button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.dn === 'night') === on))); };
+const applyTimeOfDay = () => { if (manualNight !== null) return setHeroNight(manualNight);
+  const d = new Date(), h = d.getHours() + d.getMinutes()/60, m = d.getMonth();
+  setHeroNight(h >= SUNSET[m] + .6 || h < SUNRISE[m]); };
+document.querySelectorAll('.dn button').forEach(b => b.onclick = () => { manualNight = b.dataset.dn === 'night'; applyTimeOfDay(); });
 applyTimeOfDay(); setInterval(applyTimeOfDay, 5*60*1000);
 
 /* ---------- 3D map ---------- */
