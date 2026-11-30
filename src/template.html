@@ -792,6 +792,8 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
 .dn button[aria-pressed="true"]{background:#fff;color:var(--navy);opacity:1}
 .dn button:hover{opacity:1}
 @media (max-width:760px){ .dn{left:50%;transform:translateX(-50%);bottom:calc(5vh + 150px + env(safe-area-inset-bottom,0px))} .dn button{padding:7px 11px;font-size:9px} }
+
+@media (max-width:760px){ .grain{animation:none} .chrome{mix-blend-mode:normal} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
 
@@ -1009,7 +1011,7 @@ const A = __ASSETS__;            // { IMG: {filename: dataURI}, SLOT: {slot: fil
 const ISLANDS = __ISLANDS__;
 const HF = __HF__;   // Higgsfield terrain textures, heightmaps, coast masks, clouds
 const src = slot => A.IMG[A.SLOT[slot]];
-document.querySelectorAll('[data-img]').forEach(el => { el.decoding = 'async'; el.src = src(el.dataset.img); el.dataset.file = A.SLOT[el.dataset.img]; });
+document.querySelectorAll('[data-img]').forEach(el => { el.decoding = 'async'; el.loading = 'lazy'; el.src = src(el.dataset.img); el.dataset.file = A.SLOT[el.dataset.img]; });
 document.querySelectorAll('[data-bg]').forEach(el => { el.style.backgroundImage = `url(${src(el.dataset.bg)})`; el.dataset.file = A.SLOT[el.dataset.bg]; });
 
 const clamp = (v,a=0,b=1) => Math.min(b, Math.max(a, v));
@@ -1117,12 +1119,12 @@ async function initMap(){
   await Promise.all(['lemnos_tex','lesvos_tex','lemnos_a','lesvos_a','lemnos_ring','lesvos_ring','clouds'].map(async k => {
     const tex = await tl.loadAsync(HF[k]); if (/tex|clouds/.test(k)) tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; TX[k] = tex; }));
   renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.25 : 1.5)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b1f36); scene.fog = new THREE.Fog(0x0b1f36, 90, 240);
   camera = new THREE.PerspectiveCamera(38, 1, .1, 4000);
   scene.add(new THREE.HemisphereLight(0x9cc3e6, 0x0a1a2a, .55));
-  const sun = new THREE.DirectionalLight(0xffc98a, 2.2); sun.position.set(-60,45,20); sun.castShadow = true; sun.shadow.mapSize.set(2048,2048);
+  const sun = new THREE.DirectionalLight(0xffc98a, 2.2); sun.position.set(-60,45,20); sun.castShadow = true; sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera, { left:-80, right:80, top:80, bottom:-80, near:1, far:250 }); scene.add(sun);
   const rim = new THREE.DirectionalLight(0x4f8fc0, .6); rim.position.set(50,30,-40); scene.add(rim);
   seaMat = new THREE.ShaderMaterial({
@@ -1133,7 +1135,7 @@ async function initMap(){
         float w=sin(vW.x*.12+t*.35)*sin(vW.z*.10-t*.28)+.5*sin((vW.x-vW.z)*.07+t*.2); c+=vec3(.005,.01,.016)*w;
         float sp=exp(-pow((vW.z+8.)/26.,2.))*smoothstep(40.,-120.,vW.x); c+=glint*sp*(.07+.03*sin(t*.5)); float e=smoothstep(170.,420.,length(vW.xz)); gl_FragColor=vec4(c,1.-e); }`, transparent:true, depthWrite:false });
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(1200,1200), seaMat); sea.rotation.x = -Math.PI/2; sea.renderOrder = -1; scene.add(sea);
-  const BASE = .9, HS = { lemnos:2.4, lesvos:3.6 }, SEG = innerWidth < 760 ? 170 : 300;
+  const BASE = .9, HS = { lemnos:2.4, lesvos:3.6 }, SEG = innerWidth < 760 ? 120 : 220;
   islandTerrain = {};
   const islandMesh = (name, coords) => {
     const M = HF.meta[name], g = new THREE.Group();
@@ -1159,7 +1161,8 @@ async function initMap(){
     islandTerrain[name] = { M, hs, top:BASE + .04, scale:HS[name] };
     return g;
   };
-  scene.add(islandMesh('lemnos', ISLANDS.lemnos), islandMesh('lesvos', ISLANDS.lesvos));
+  const lem = islandMesh('lemnos', ISLANDS.lemnos); await new Promise(r => setTimeout(r, 0));
+  const les = islandMesh('lesvos', ISLANDS.lesvos); scene.add(lem, les);
   const groundY = (name, x, z) => { const T = islandTerrain[name]; return T.top + T.hs((x-T.M.x0)/T.M.span, (z-T.M.z0)/T.M.span)*T.scale; };
   // drifting clouds (Higgsfield) the camera descends through
   const cloudTex = TX.clouds;
@@ -1184,7 +1187,14 @@ async function initMap(){
   LABEL_POS.lemnos = C.lemnos.clone().add(new THREE.Vector3(17,TOP+2,7)); LABEL_POS.lesvos = C.lesvos.clone().add(new THREE.Vector3(-16,TOP+3,-12));
   LABEL_POS.lesvos_m = C.lesvos.clone().add(new THREE.Vector3(-4,TOP,24));
   buildOverlay();
-  resize(); renderer.compile(scene, camera); renderer.render(scene, camera);
+  resize();
+  // spread the GPU work over several frames so scrolling never freezes
+  const idle = () => new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout:300 }));
+  for (const k in TX){ renderer.initTexture(TX[k]); await idle(); }
+  if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera);
+  await idle();
+  renderer.render(scene, camera);
+  renderer.shadowMap.autoUpdate = false;   // sun and islands never move: keep the first shadow pass
   requestAnimationFrame(() => canvas.classList.add('ready'));
 }
 function goTo(key, ms=2200){
@@ -1459,7 +1469,7 @@ function showProp(p){
   wireRooms(p);
   const hero = propEl.querySelector('.p-hero'); hero.classList.add('enter');
   setTimeout(() => hero.classList.remove('enter'), 60);
-  collectScenes(); instant(0); frame();
+  collectScenes(); instant(0); frame(); dirty = true;
 }
 async function copyText(b, txt){
   const was = b.textContent;
@@ -1575,7 +1585,9 @@ const cur = document.getElementById('cursor'), curB = cur.querySelector('b'); le
 addEventListener('pointermove', e => { tx2 = e.clientX; ty2 = e.clientY;
   const t = e.target.closest ? e.target : null, drag = t && t.closest('.shot,.frame,#map,.strip'), link = t && t.closest('a,button');
   cur.classList.toggle('drag', !!drag && !link); cur.classList.toggle('big', !!link); curB.textContent = drag && !link ? 'Σύρε' : ''; });
-(function cl(){ cx += (tx2-cx)*.18; cy += (ty2-cy)*.18; cur.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(cl); })();
+if (matchMedia('(pointer:fine)').matches) (function cl(){
+  const dx = tx2-cx, dy = ty2-cy; if (Math.abs(dx) + Math.abs(dy) > .3){ cx += dx*.18; cy += dy*.18; cur.style.transform = `translate(${cx}px,${cy}px)`; }
+  requestAnimationFrame(cl); })();
 
 /* ---------- copy phone ---------- */
 document.getElementById('copyTel').onclick = e => copyText(e.currentTarget, document.getElementById('tel').textContent);
@@ -1586,7 +1598,7 @@ const amList = [...document.querySelectorAll('#amList li')].slice(1), amBar = do
 const dome = document.getElementById('dome'), arc = document.getElementById('arc'), arcPath = document.getElementById('arcPath'),
       domeCenter = document.getElementById('domeCenter'), hzTrack = document.getElementById('hzTrack'),
       spaceCircle = document.getElementById('spaceCircle');
-let mapIntroDone = false, introEnd = 0;
+let mapIntroDone = false, introEnd = 0, introShown = false;
 const SCENES = {
   stage(p){
     const w = innerWidth, h = innerHeight, vm = Math.max(w,h), hp = seg(p,0,.3);
@@ -1597,6 +1609,7 @@ const SCENES = {
     arc.setAttribute('viewBox', `0 0 ${w} ${h}`); arc.style.opacity = String(seg(p,.14,.24) * (1 - seg(p,.42,.5)));
     domeCenter.style.top = (top + h*.14)+'px'; domeCenter.style.opacity = String(seg(p,.2,.32) * (1 - seg(p,.42,.5)));
     mapui.classList.toggle('on', p > .6 && mapIntroDone && performance.now() > introEnd);
+    if (mapIntroDone && performance.now() > introEnd) introShown = true;
     if (p > .14 && !mapIntroDone && renderer && rig.target){ mapIntroDone = true; rig.dist = 300; rig.pitch = 84; rig.yaw = -30; goTo('all', 4200); introEnd = performance.now() + 3600; }
     mapVisible = p > .1 && p < 1;
   },
@@ -1606,7 +1619,7 @@ const SCENES = {
     const k = seg(p,.25,.62); F1.forEach((s,i) => s.classList.toggle('on', i/F1.length < k));
   },
   statement(p){ const k = seg(p,.28,.66); F2.forEach((s,i) => s.classList.toggle('on', i/F2.length < k)); },
-  hz(p){ const max = hzTrack.scrollWidth - innerWidth; hzTrack.style.setProperty('--tx', (-ease(p)*max)+'px');
+  hz(p){ const max = (hzTrack.__sw || (hzTrack.__sw = hzTrack.scrollWidth)) - innerWidth; hzTrack.style.setProperty('--tx', (-ease(p)*max)+'px');
     hzTrack.querySelector('.tall img').style.setProperty('--ix', ((p-.5)*-8)+'%'); },
   coast(p){
     if (!drawPath) return; let k = seg(p,.1,.82);
@@ -1638,7 +1651,7 @@ const SCENES = {
     el.querySelector('.ph-wrap').style.transform = `scale(${1 + k*.12}) translateY(${k*6}%)`;
     const ti = el.querySelector('.p-title'); ti.style.transform = `translateY(${-k*18}vh)`; ti.style.opacity = String(1 - seg(p,.25,.8)); },
   pintro(p){ const k = seg(p,.2,.6); PF.forEach((s,i) => s.classList.toggle('on', i/PF.length < k)); },
-  pgal(p, el){ const tr = el.querySelector('.pg-track'), max = tr.scrollWidth - innerWidth, k = ease(seg(p,.04,.96));
+  pgal(p, el){ const tr = el.querySelector('.pg-track'), max = (tr.__sw || (tr.__sw = tr.scrollWidth)) - innerWidth, k = ease(seg(p,.04,.96));
     el.querySelector('.pg-head').style.opacity = String(1 - seg(p,.06,.2));
     tr.style.transform = `translateX(${-k*Math.max(0,max)}px)`;
     const n = tr.children.length, idx = Math.min(n-1, Math.round(k*(n-1)));
@@ -1659,14 +1672,15 @@ let sceneEls = [], riseEls = [];
 function collectScenes(){ const root = homeEl.hidden ? propEl : homeEl;
   sceneEls = [...root.querySelectorAll('[data-scene]')]; riseEls = [...root.querySelectorAll('[data-rise]')]; }
 const chromeEl = document.querySelector('.chrome'), heroWord = document.querySelector('.hero .title .d');
+let heroWordFS = 0, lastDrop = null;
 function placeChrome(){
   // on the home hero, sit just below the PRESIDENTIAL wordmark; elsewhere return to the top
   let drop = 0;
   if (!homeEl.hidden && scrollY < innerHeight*.15 && innerWidth > 760){
-    const fs = parseFloat(getComputedStyle(heroWord).fontSize);
-    drop = Math.round(innerHeight*.03 + fs*.8 - 6);
+    if (!heroWordFS) heroWordFS = parseFloat(getComputedStyle(heroWord).fontSize);
+    drop = Math.round(innerHeight*.03 + heroWordFS*.8 - 6);
   }
-  chromeEl.style.setProperty('--drop', drop + 'px');
+  if (drop !== lastDrop){ lastDrop = drop; chromeEl.style.setProperty('--drop', drop + 'px'); }
 }
 const count = document.getElementById('count'), railbar = document.getElementById('railbar');
 collectScenes();
@@ -1675,25 +1689,32 @@ function frame(){
   placeChrome();
   document.body.classList.toggle('scrolled', scrollY > innerHeight*.5 || homeEl.hidden && scrollY > 40);
   if (homeEl.hidden) mapVisible = false;
-  for (const el of sceneEls){
-    const r = el.getBoundingClientRect(); if (r.bottom < -vh*.3 || r.top > vh*1.3) { if (el.id === 'stage-wrap') mapVisible = false; continue; }
-    const len = el.offsetHeight - vh, p = len > 20 ? clamp(-r.top/len) : clamp((vh - r.top)/(vh + r.height));
+  // read every position first, then write, so the browser lays out the page once per frame
+  const reads = sceneEls.map(el => [el, el.getBoundingClientRect(), el.offsetHeight]);
+  const rises = riseEls.map(el => [el, el.getBoundingClientRect()]);
+  for (const [el, r, oh] of reads){
+    if (r.bottom < -vh*.3 || r.top > vh*1.3) { if (el.id === 'stage-wrap') mapVisible = false; continue; }
+    const len = oh - vh, p = len > 20 ? clamp(-r.top/len) : clamp((vh - r.top)/(vh + r.height));
     SCENES[el.dataset.scene](p, el);
   }
-  riseEls.forEach(el => { const r = el.getBoundingClientRect(); if (r.top < vh*1.2 && r.bottom > -vh*.2){ const k = clamp((vh - r.top)/(vh*.6)); el.style.setProperty('--rise', ((1-ease(k))*70)+'px'); } });
-  const tot = clamp(scrollY / (document.documentElement.scrollHeight - vh));
-  count.textContent = String(Math.round(tot*100)).padStart(2,'0').slice(-3); railbar.style.transform = `scaleY(${tot})`;
+  rises.forEach(([el, r]) => { if (r.top < vh*1.2 && r.bottom > -vh*.2){ const k = clamp((vh - r.top)/(vh*.6)); el.style.setProperty('--rise', ((1-ease(k))*70)+'px'); } });
 }
+let dirty = true;
+addEventListener('scroll', () => { dirty = true; }, { passive:true });
 function resize(){
+  heroWordFS = 0; hzTrack.__sw = 0; document.querySelectorAll('.pg-track').forEach(x => x.__sw = 0); dirty = true;
   if (renderer){ renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.fov = innerWidth < 760 ? 55 : 38; camera.updateProjectionMatrix();
     fit = camera.aspect < 1 ? Math.min(1.75, .78/camera.aspect) : 1; scene.fog.near = 90*fit; scene.fog.far = 240*fit; }
   frame();
 }
 addEventListener('resize', resize);
+let tick = 0; const parLast = { x:0, y:0 };
 function loop(now){
   if (lenis) lenis.raf(now);
-  frame();
-  if (renderer && rig.target && (mapVisible || (current && document.getElementById('stage-wrap').getBoundingClientRect().bottom > 0))){
+  if (dirty || coastReplay || (introEnd && !introShown)){ dirty = false; frame(); }
+  const moving = tween || dragging || cloudIn < 1 || Math.abs(par.x - parLast.x) + Math.abs(par.y - parLast.y) > .0005;
+  if (renderer && rig.target && mapVisible && (moving || (++tick & 1))){
+    parLast.x = par.x; parLast.y = par.y;
     seaMat.uniforms.t.value = now/1000;
     PROPS.forEach((p,i) => { const s = (p.hl ? 2.2 : 1) + .25*Math.sin(now/500 + i); p.disk.scale.set(s,s,s); });
     const co = clamp((rig.dist - 135)/90)*.62 + .03;
@@ -1703,7 +1724,10 @@ function loop(now){
   }
   requestAnimationFrame(loop);
 }
-initMap().then(resize).catch(e => console.error(e));
+let mapStarted = false;
+const startMap = () => { if (mapStarted) return; mapStarted = true; initMap().then(() => { resize(); dirty = true; }).catch(e => console.error(e)); };
+addEventListener('scroll', startMap, { once:true, passive:true });
+setTimeout(() => (window.requestIdleCallback || setTimeout)(startMap, { timeout:1500 }), PAGE[location.hash.slice(1)] ? 1200 : 4200);
 resize(); requestAnimationFrame(loop);
 route(true);
 </script>
