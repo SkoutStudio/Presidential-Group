@@ -803,6 +803,7 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
 @media (max-width:760px){ .dn{left:50%;transform:translateX(-50%);bottom:calc(5vh + 150px + env(safe-area-inset-bottom,0px))} .dn button{padding:7px 11px;font-size:9px} }
 
 @media (max-width:760px){ .grain{animation:none} .chrome{mix-blend-mode:normal} }
+.f-book{margin-top:26px}.f-book .lbl{display:block;margin-bottom:10px;opacity:.7}.f-book>div{display:flex;flex-wrap:wrap;gap:8px}.f-book .pill{margin-top:0;font-size:10px;padding:10px 16px;color:var(--white);border-color:rgba(231,211,164,.55)}.f-book .pill:hover{background:var(--gold-soft);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
 
@@ -996,7 +997,7 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
         <h2 class="d">Σε περιμένουμε<br>στο Αιγαίο</h2>
         <div class="f-tel"><span class="tel" id="tel">+30 690 948 4988</span><button class="copy-btn" id="copyTel">Αντιγραφή</button></div>
         <p class="f-sub">ή στο <span class="num">693 469 8929</span> · Μύρινα <span class="num">22540 25416</span></p>
-        <a class="pill solid" href="#booking">Κράτηση μέσω Booking.com</a></div>
+        <div class="f-book"><span class="lbl">Κράτηση στο Booking.com</span><div id="fBook"></div></div></div>
       <nav class="f-arches" aria-label="Οι κατοικίες" id="fArches"></nav>
     </div>
     <div class="f-cols">
@@ -1029,7 +1030,7 @@ const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
 const lerp = (a,b,t) => a + (b-a)*t;
 
 const PROPS = [
-  { id:'presidential-lemnos-villas', slug:'lemnos-residences', n:'1', island:'lemnos', name:'Lemnos Residences', full:'Presidential Lemnos Residences', t1:'Lemnos', t2:'Residences',
+  { id:'presidential-lemnos-villas', booking:'https://www.booking.com/Share-Cee8HQ6', slug:'lemnos-residences', n:'1', island:'lemnos', name:'Lemnos Residences', full:'Presidential Lemnos Residences', t1:'Lemnos', t2:'Residences',
     loc:'Πλατύ · Λήμνος', town:'Πλατύ', islandName:'Λήμνος', from:'τη Μύρινα', lon:25.0779, lat:39.8571,
     short:'Πέτρινες βίλες με infinity πισίνες στο ηλιοβασίλεμα.',
     lead:'Πέτρινες βίλες πάνω από το Πλατύ, με ιδιωτικές infinity πισίνες που κοιτάζουν κατευθείαν στο ηλιοβασίλεμα του Αιγαίου.',
@@ -1038,7 +1039,7 @@ const PROPS = [
     feats:['Ιδιωτική infinity πισίνα','Θέα στο ηλιοβασίλεμα','Πέτρινη αρχιτεκτονική','Μαρμάρινα μπάνια','Πλήρως εξοπλισμένη κουζίνα','Βεράντα με lounge'],
     facts:[['Νησί','Λήμνος'],['Περιοχή','Πλατύ'],['Από Μύρινα','3 χλμ'],['Αεροδρόμιο','19 χλμ']], featImg:11, bookImg:9,
     dist:[['Μύρινα','3 χλμ'],['Κάσπακας','5,5 χλμ'],['Θάνος','6 χλμ'],['Αεροδρόμιο','19 χλμ'],['Μούδρος','30 χλμ'],['Ηφαιστεία','38,5 χλμ']] },
-  { id:'sotiris-hotel', slug:'sotiris-hotel', n:'2', island:'lemnos', name:'Sotiris Hotel', full:'Sotiris Hotel Apartments', t1:'Sotiris', t2:'Hotel',
+  { id:'sotiris-hotel', booking:'https://www.booking.com/hotel/gr/sotiris-limnos.html', slug:'sotiris-hotel', n:'2', island:'lemnos', name:'Sotiris Hotel', full:'Sotiris Hotel Apartments', t1:'Sotiris', t2:'Hotel',
     loc:'Μύρινα · Λήμνος', town:'Μύρινα', islandName:'Λήμνος', from:'τη Μύρινα', lon:25.064, lat:39.88,
     short:'Κλασική φιλοξενία στην καρδιά της Μύρινας.',
     lead:'Οικογενειακό ξενοδοχείο μέσα σε κήπο με φοίνικες, λίγα βήματα από το κέντρο της Μύρινας, με θέα στο φωτισμένο κάστρο.',
@@ -1047,7 +1048,7 @@ const PROPS = [
     feats:['Κήπος με φοίνικες','Ρεσεψιόν & lounge','Θέα στο κάστρο','Δωμάτια & στούντιο','Μπαλκόνια σε κάθε δωμάτιο','Κέντρο Μύρινας'],
     facts:[['Νησί','Λήμνος'],['Περιοχή','Μύρινα'],['Διεύθυνση','Λύσης Κύπρου 3'],['Αεροδρόμιο','19 χλμ']], featImg:8, bookImg:0,
     dist:[['Πλατύ','3 χλμ'],['Κάσπακας','5,5 χλμ'],['Θάνος','6 χλμ'],['Αεροδρόμιο','19 χλμ'],['Μούδρος','30 χλμ'],['Ηφαιστεία','38,5 χλμ']] },
-  { id:'presidential-beach-villa', slug:'beach-villa', n:'3', island:'lesvos', name:'Beach Villa', full:'Presidential Beach Villa', t1:'Beach', t2:'Villa',
+  { id:'presidential-beach-villa', booking:'https://www.booking.com/Share-n74eLa', slug:'beach-villa', n:'3', island:'lesvos', name:'Beach Villa', full:'Presidential Beach Villa', t1:'Beach', t2:'Villa',
     loc:'Μυτιλήνη · Λέσβος', town:'Μυτιλήνη', islandName:'Λέσβος', from:'τη Μυτιλήνη', lon:26.5201, lat:39.0945,
     short:'Βίλα πάνω στο νερό, με πισίνα, γυμναστήριο και game room.',
     lead:'Σύγχρονη βίλα μέσα σε αιωνόβιο ελαιώνα, ακριβώς πάνω στη θάλασσα, με infinity πισίνα που σμίγει με τον ορίζοντα.',
@@ -1056,7 +1057,7 @@ const PROPS = [
     feats:['Infinity πισίνα με θέα','Πρόσβαση στη θάλασσα','Γυμναστήριο','Game room','Τραπεζαρία δίπλα στην πισίνα','Αιωνόβιος ελαιώνας'],
     facts:[['Νησί','Λέσβος'],['Περιοχή','Μυτιλήνη'],['Θάλασσα','Μπροστά'],['Αεροδρόμιο','8 χλμ']], featImg:1, bookImg:2,
     dist:[['Αεροδρόμιο','8 χλμ'],['Μονή Αγ. Ραφαήλ','15 χλμ'],['Μανταμάδος','36 χλμ'],['Καλλονή','40 χλμ'],['Πλωμάρι','45 χλμ'],['Μόλυβος','62 χλμ']] },
-  { id:'presidential-sea-view', slug:'sea-view', n:'4', island:'lesvos', name:'Sea View', full:'Presidential Sea View', t1:'Sea', t2:'View',
+  { id:'presidential-sea-view', booking:'https://www.booking.com/Share-Mv20Mq', slug:'sea-view', n:'4', island:'lesvos', name:'Sea View', full:'Presidential Sea View', t1:'Sea', t2:'View',
     loc:'Μυτιλήνη · Λέσβος', town:'Μυτιλήνη', islandName:'Λέσβος', from:'τη Μυτιλήνη', lon:26.5105, lat:39.1115,
     short:'Μοντέρνα διαμερίσματα με θέα στον κόλπο.',
     lead:'Φωτεινά, μινιμαλιστικά διαμερίσματα με τζαμαρίες από το πάτωμα ως το ταβάνι και θέα στον κόλπο μέσα από τα ελαιόδεντρα.',
@@ -1080,7 +1081,6 @@ document.addEventListener('click', e => {
   if (PAGE[id]) return goProp(PAGE[id]);
   if (id === 'top') return homeEl.hidden ? goHomeAt('top') : goTop(0);
   if (id === 'map') return goHomeAt('map');
-  if (id === 'booking') return;
   const el = document.getElementById(id);
   if (el && !el.closest('[hidden]')) return goTop(id === 'top' ? 0 : el.getBoundingClientRect().top + scrollY);
   goHomeAt(id);
@@ -1397,7 +1397,7 @@ function renderProp(p){
     <div class="frame"><img src="${A.IMG[ph[p.bookImg]]}" alt="" data-file="${ph[p.bookImg]}"></div>
     <div class="huge d">Book<br>your stay<span class="sub">${p.full}</span></div>
     <div class="after"><p class="d">Κλείσε απευθείας μαζί μας ή μέσω Booking.com</p><span class="lbl">Τηλ. 690 948 4988 · 693 469 8929</span>
-      <div class="ba"><a class="pill solid" href="#booking">Booking.com</a><button class="pill light" data-copy="+30 690 948 4988">Αντιγραφή τηλεφώνου</button></div></div>
+      <div class="ba"><a class="pill solid" href="${p.booking}" target="_blank" rel="noopener">Κράτηση στο Booking.com</a><button class="pill light" data-copy="+30 690 948 4988">Αντιγραφή τηλεφώνου</button></div></div>
   </div></section>
 
   <a class="p-next" href="#${next.slug}">
@@ -1600,6 +1600,7 @@ if (matchMedia('(pointer:fine)').matches) (function cl(){
 
 /* ---------- copy phone ---------- */
 document.getElementById('copyTel').onclick = e => copyText(e.currentTarget, document.getElementById('tel').textContent);
+document.getElementById('fBook').innerHTML = PROPS.map(p => `<a class="pill" href="${p.booking}" target="_blank" rel="noopener">${p.name}</a>`).join('');
 document.getElementById('fArches').innerHTML = PROPS.map(p => `<a href="#${p.slug}"><span class="fa-img"><img src="${A.IMG[p.hero]}" alt="" loading="lazy"></span><b>${p.name}</b><small>${p.town} · ${p.islandName}</small></a>`).join('');
 
 /* ---------- scroll scenes ---------- */
