@@ -5,7 +5,7 @@
                      --noindex --out ../presidential-group-demo
 
 Output: index.html, one folder per residence (lemnos-residences/, sotiris-hotel/, beach-villa/,
-sea-view/), 404.html, sitemap.xml, robots.txt, assets/ (map textures, icons, share images).
+sea-view/), travel guides (lemnos/, lesvos/, from src/guides.json), 404.html, sitemap.xml, robots.txt, assets/ (map textures, icons, share images).
 Photos are read from photos/ (JPEG plus -800.webp and -1600.webp next to each).
 """
 import argparse, base64, datetime, html, json, re, shutil
@@ -64,6 +64,7 @@ def icons_and_share_images(out, seo):
     pages = [("home", seo["home"]["image"])] + [
         (slug, json.loads((SRC / "assets.json").read_text(encoding="utf-8"))["HERO"][p["id"]])
         for slug, p in seo["pages"].items()]
+    pages += [(k, g["hero"]) for k, g in json.loads((SRC / "guides.json").read_text(encoding="utf-8")).items()]
     for slug, img in pages:
         im = Image.open(ROOT / "photos" / img).convert("RGB")
         w, h = im.size
@@ -151,6 +152,161 @@ def head(seo, site, slug, noindex, base_path):
 """
 
 
+GUIDE_CSS = """
+:root{--navy:#0b1f36;--gold:#c9a45f;--gold-soft:#e7d3a4;--cream:#f3eee5;--ink:#0f2238;--muted:#5d6b7b;--pale:#a9b6c3;--white:#fbf8f2;
+--display:'Noto Serif Display',Georgia,serif;--sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+body{background:var(--cream);color:var(--ink);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.d{font-family:var(--display);font-stretch:62.5%;font-weight:400;text-transform:uppercase;line-height:.95;letter-spacing:.005em}
+.lbl{display:block;font-size:10px;letter-spacing:.36em;text-transform:uppercase;font-weight:700;color:var(--gold)}
+.bar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(5vw,16px);color:var(--white)}
+.bar .logo{font-family:var(--display);font-stretch:62.5%;text-transform:uppercase;font-size:22px;letter-spacing:.06em;text-decoration:none}
+.bar nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bar nav a{font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;text-decoration:none;padding:9px 14px;border-radius:999px;border:1px solid rgba(251,248,242,.35)}
+.bar nav a[aria-current]{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.hero{position:relative;min-height:min(88vh,760px);display:flex;align-items:flex-end;color:var(--white);background:var(--navy);overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,31,54,.55) 0%,rgba(11,31,54,.05) 35%,rgba(11,31,54,.82) 100%)}
+.hero .in{position:relative;z-index:1;max-width:1200px;width:100%;margin:0 auto;padding:120px max(5vw,16px) clamp(40px,8vh,80px)}
+.crumb{font-size:12px;color:var(--gold-soft);margin-bottom:18px}
+.crumb a{text-decoration:none;border-bottom:1px solid rgba(231,211,164,.4)}
+.hero h1{font-size:clamp(64px,13vw,170px);margin:.1em 0 .15em}
+.hero p{max-width:640px;font-size:clamp(16px,1.6vw,19px);line-height:1.65;color:#e9eef3;margin:0}
+.toc{position:sticky;top:0;z-index:4;background:rgba(243,238,229,.94);backdrop-filter:blur(8px);border-bottom:1px solid rgba(15,34,56,.1)}
+.toc .in{max-width:1200px;margin:0 auto;padding:12px max(5vw,16px);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;text-decoration:none;padding:9px 14px;border-radius:999px;background:#fff;color:var(--ink)}
+main .lbl{color:#7d5f27}
+main section{max-width:1200px;margin:0 auto;padding:clamp(56px,9vh,96px) max(5vw,16px) 0;scroll-margin-top:64px}
+main h2{font-size:clamp(40px,6vw,72px);margin:.25em 0 .5em;color:var(--navy)}
+.prose{max-width:760px;font-size:17px;color:#24364b;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;list-style:none;padding:0;margin:0}
+.grid li{background:#fff;border-radius:18px;padding:24px 24px 22px;box-shadow:0 1px 0 rgba(15,34,56,.06)}
+.grid h3{font-family:var(--display);font-stretch:62.5%;font-weight:500;text-transform:uppercase;font-size:25px;line-height:1.05;margin:0 0 8px;color:var(--navy)}
+.grid p{margin:0;font-size:15px;color:#3a4a5c}
+.note{font-size:13.5px;color:var(--muted);margin:16px 0 0}
+.map{margin-top:8px;border-radius:22px;overflow:hidden;background:#cdd9e3;aspect-ratio:16/9;max-height:560px;width:100%}
+.map iframe{width:100%;height:100%;border:0;display:block}
+.stays{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+.stay{background:var(--navy);color:var(--white);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.stay img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.stay .tx{padding:22px 24px 26px;display:flex;flex-direction:column;gap:10px;flex:1}
+.stay h3{font-family:var(--display);font-stretch:62.5%;font-weight:400;text-transform:uppercase;font-size:30px;line-height:1;margin:0}
+.stay p{margin:0;color:#d5dde6;font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.pill{display:inline-block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:999px;background:var(--gold);color:var(--navy)}
+.pill.o{background:transparent;color:var(--white);border:1px solid rgba(251,248,242,.45)}
+.cta{max-width:1200px;margin:clamp(64px,10vh,110px) auto 0;padding:0 max(5vw,16px)}
+.cta .box{background:var(--navy);color:var(--white);border-radius:26px;padding:clamp(32px,6vw,64px);display:grid;gap:18px}
+.cta h2{color:var(--white);margin:0;font-size:clamp(36px,5.5vw,64px)}
+.cta p{margin:0;color:var(--pale)}
+.cta .tel{font-family:var(--display);font-stretch:62.5%;font-size:clamp(30px,5vw,52px);text-decoration:none;color:var(--gold-soft)}
+footer{margin-top:clamp(64px,10vh,110px);background:var(--navy);color:var(--pale);padding:36px max(5vw,16px) calc(36px + env(safe-area-inset-bottom,0px));font-size:13px}
+footer .in{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{color:var(--white);text-decoration:none}
+footer .src{flex-basis:100%;font-size:12px;opacity:.85}
+@media (max-width:620px){.bar .logo{font-size:18px}.bar nav a.h{display:none}.grid li{padding:20px}}
+"""
+
+
+def guide_page(seo, guides, key, site, noindex, base_path, assets):
+    g = guides[key]
+    url = site + key + "/"
+    img = site + f"assets/og/{key}.jpg"
+    robots = "noindex, nofollow" if noindex else "index, follow, max-image-preview:large"
+    lat, lon = g["center"]
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "Organization", "@id": site + "#org", "name": seo["brand"], "url": site},
+        {"@type": "TouristDestination", "@id": url + "#place", "name": g["name"], "description": g["description"],
+         "url": url, "image": site + "photos/" + g["hero"],
+         "geo": {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon},
+         "containedInPlace": {"@type": "Country", "name": "Ελλάδα"},
+         "includesAttraction": [{"@type": "TouristAttraction", "name": i["t"], "description": i["d"]}
+                                for s in g["sections"] if s["id"] == "sights" for i in s["items"]]},
+        {"@type": "Article", "@id": url + "#article", "headline": g["title"].split(" · ")[0],
+         "description": g["description"], "inLanguage": "el", "image": img, "url": url,
+         "about": {"@id": url + "#place"}, "author": {"@id": site + "#org"}, "publisher": {"@id": site + "#org"},
+         "dateModified": datetime.date.today().isoformat()},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": seo["brand"], "item": site},
+            {"@type": "ListItem", "position": 2, "name": "Οδηγός " + g["name"], "item": url}]}]}
+
+    def pic(path, sizes, alt, extra=""):
+        b = path[:-4]
+        return (f'<img src="{base_path}photos/{path}" srcset="{base_path}photos/{b}-800.webp 800w, '
+                f'{base_path}photos/{b}-1600.webp 1600w" sizes="{sizes}" alt="{esc(alt)}" {extra}>')
+
+    secs = []
+    for s in g["sections"]:
+        body = f'<p class="prose">{esc(s["text"])}</p>' if "text" in s else (
+            '<ul class="grid">' + "".join(f'<li><h3>{esc(i["t"])}</h3><p>{esc(i["d"])}</p></li>' for i in s["items"]) + "</ul>")
+        if s.get("note"):
+            body += f'<p class="note">{esc(s["note"])}</p>'
+        secs.append(f'<section id="{s["id"]}"><span class="lbl">{esc(g["name"])}</span><h2 class="d">{esc(s["h"])}</h2>{body}</section>')
+    toc = "".join(f'<a href="#{s["id"]}">{esc(s["h"])}</a>' for s in g["sections"])
+    toc += '<a href="#map">Χάρτης</a><a href="#stay">Πού να μείνετε</a>'
+    stays = ""
+    for st in g["stays"]:
+        p = seo["pages"][st["slug"]]
+        stays += (f'<article class="stay">{pic(assets["HERO"][p["id"]], "(max-width:700px) 100vw, 560px", p["name"], "loading=\"lazy\" decoding=\"async\"")}'
+                  f'<div class="tx"><h3>{esc(p["name"])}</h3><p>{esc(st["where"])}</p><p>{esc(p["description"])}</p>'
+                  f'<div class="btns"><a class="pill" href="{base_path}{st["slug"]}/">Δείτε την κατοικία</a>'
+                  f'<a class="pill o" href="{esc(p["booking"])}" target="_blank" rel="noopener">Booking.com</a></div></div></article>')
+    other = [k for k in guides if k != key][0]
+    nav = "".join(f'<a href="{base_path}{k}/"{" class=\"h\" aria-current=\"page\"" if k == key else ""}>{esc(v["name"])}</a>' for k, v in guides.items())
+    tel = seo["phones"][0]
+    return f"""<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{esc(g['title'])}</title>
+<meta name="description" content="{esc(g['description'])}">
+<meta name="robots" content="{robots}">
+<link rel="canonical" href="{url}">
+<meta name="theme-color" content="#0b1f36">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="{esc(seo['brand'])}">
+<meta property="og:locale" content="el_GR">
+<meta property="og:title" content="{esc(g['title'])}">
+<meta property="og:description" content="{esc(g['description'])}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{base_path}assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{base_path}assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{base_path}assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wdth,wght@62.5,400;62.5,500&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="{base_path}photos/{g['hero'][:-4]}-1600.webp" imagesrcset="{base_path}photos/{g['hero'][:-4]}-800.webp 800w, {base_path}photos/{g['hero'][:-4]}-1600.webp 1600w" imagesizes="100vw">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<style>html,body{{margin:0}}img{{max-width:100%}}{GUIDE_CSS}</style>
+</head>
+<body>
+<header class="bar"><a class="logo" href="{base_path}">Presidential Group</a><nav aria-label="Οδηγοί">{nav}<a href="tel:{tel.replace(' ', '')}">Κλήση</a></nav></header>
+<div class="hero">{pic(g['hero'], '100vw', g['name'], 'fetchpriority="high"')}
+<div class="in"><nav class="crumb" aria-label="Διαδρομή"><a href="{base_path}">Αρχική</a> › Οδηγός {esc(g['name'])}</nav>
+<span class="lbl">{esc(g['kicker'])}</span><h1 class="d">{esc(g['h1'])}</h1><p>{esc(g['lead'])}</p></div></div>
+<nav class="toc" aria-label="Περιεχόμενα"><div class="in">{toc}</div></nav>
+<main>
+{''.join(secs)}
+<section id="map"><span class="lbl">{esc(g['name'])}</span><h2 class="d">Χάρτης</h2>
+<div class="map"><iframe src="https://maps.google.com/maps?q={lat},{lon}&t=k&z=10&hl=el&output=embed" loading="lazy" title="Δορυφορικός χάρτης: {esc(g['name'])}" referrerpolicy="no-referrer-when-downgrade"></iframe></div></section>
+<section id="stay"><span class="lbl">Presidential Group</span><h2 class="d">Πού να μείνετε</h2><div class="stays">{stays}</div></section>
+</main>
+<div class="cta"><div class="box"><span class="lbl">Κρατήσεις &amp; επικοινωνία</span><h2 class="d">Κλείστε απευθείας μαζί μας</h2>
+<a class="tel" href="tel:{tel.replace(' ', '')}">{esc(tel)}</a><p>ή στο {esc(seo['phones'][1])} · καθημερινά 09:00 – 22:00</p>
+<div class="btns"><a class="pill" href="{base_path}">Όλες οι κατοικίες</a><a class="pill o" href="{base_path}{other}/">Οδηγός {esc(guides[other]['name'])}</a></div></div></div>
+<footer><div class="in"><span>© {datetime.date.today().year} Presidential Group · Λήμνος · Λέσβος</span>
+<span>{"".join(f'<a href="{base_path}{k}/">Οδηγός {esc(v["name"])}</a> · ' for k, v in guides.items())}<a href="{base_path}">Αρχική</a></span>
+<span class="src">Πηγές: {esc(", ".join(g['sources']))}. Ελέγξτε δρομολόγια και ώρες λειτουργίας πριν το ταξίδι.</span></div></footer>
+</body>
+</html>
+"""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", default=DEFAULT_SITE, help="public address of the site, ending in /")
@@ -175,7 +331,8 @@ def main():
                 .replace("__HF__", hf)
                 .replace("__SEO__", json.dumps(seo, ensure_ascii=False))
                 .replace("__PATHMODE__", "true")
-                .replace("__MAPV__", "B"))
+                .replace("__MAPV__", "B")
+                .replace("__GUIDE_BASE__", base_path))
     page = page.replace('<link rel="preconnect" href="https://fonts.googleapis.com">\n', "", 1)
 
     (out / "index.html").write_text(head(seo, site, None, args.noindex, base_path) + page + "\n</body>\n</html>\n", encoding="utf-8")
@@ -189,13 +346,19 @@ def main():
         (out / slug).mkdir(exist_ok=True)
         (out / slug / "index.html").write_text(head(seo, site, slug, args.noindex, base_path) + body + "\n</body>\n</html>\n", encoding="utf-8")
 
+    guides = json.loads((SRC / "guides.json").read_text(encoding="utf-8"))
+    assets = json.loads((SRC / "assets.json").read_text(encoding="utf-8"))
+    for key in guides:
+        (out / key).mkdir(exist_ok=True)
+        (out / key / "index.html").write_text(guide_page(seo, guides, key, site, args.noindex, base_path, assets), encoding="utf-8")
+
     (out / "404.html").write_text(f"""<!doctype html><html lang="el"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Η σελίδα δεν βρέθηκε · {esc(seo['brand'])}</title>
 <meta name="robots" content="noindex"><link rel="icon" href="{base_path}assets/favicon.svg" type="image/svg+xml">
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1f36;color:#fbf8f2;font:16px/1.6 system-ui,sans-serif;text-align:center;padding:24px}}
 a{{color:#e7d3a4}}h1{{font-weight:400;font-size:40px;margin:0 0 12px}}</style></head>
 <body><div><h1>Η σελίδα δεν βρέθηκε</h1><p><a href="{base_path}">Αρχική σελίδα Presidential Group</a></p>
-<p>{''.join(f'<a href="{base_path}{s}/">{esc(p["name"])}</a><br>' for s, p in seo['pages'].items())}</p></div></body></html>
+<p>{''.join(f'<a href="{base_path}{s}/">{esc(p["name"])}</a><br>' for s, p in seo['pages'].items())}{''.join(f'<a href="{base_path}{k}/">Οδηγός {esc(g["name"])}</a><br>' for k, g in guides.items())}</p></div></body></html>
 """, encoding="utf-8")
 
     today = datetime.date.today().isoformat()
@@ -204,7 +367,7 @@ a{{color:#e7d3a4}}h1{{font-weight:400;font-size:40px;margin:0 0 12px}}</style></
         if (out / "sitemap.xml").exists():
             (out / "sitemap.xml").unlink()
     else:
-        urls = [site] + [site + s + "/" for s in seo["pages"]]
+        urls = [site] + [site + s + "/" for s in seo["pages"]] + [site + k + "/" for k in guides]
         (out / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls)

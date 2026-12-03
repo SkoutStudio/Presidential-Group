@@ -681,6 +681,7 @@ footer .copy-btn{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;fo
 .f-cols b{color:var(--white);font-weight:500}
 .f-cols a{color:var(--white);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .3s,color .3s}
 .f-cols a:hover{color:var(--gold-soft);border-color:var(--gold-soft)}
+.f-cols a.f-guide{color:var(--gold-soft);border-color:rgba(231,211,164,.4)}
 .f-note{font-size:11px!important;opacity:.8}
 .f-word{display:flex;justify-content:center;align-items:flex-end;position:relative;margin-top:clamp(60px,10vh,110px);line-height:.78;pointer-events:none}
 .f-word .d{font-size:clamp(70px,16.5vw,290px);color:rgba(231,211,164,.12);white-space:nowrap}
@@ -1068,7 +1069,7 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
     <div class="pl-copy"><span class="lbl">Τοποθεσία</span><h2 class="d" data-rise>Πλατύ,<br>Λήμνος</h2><p>Στην πλαγιά πάνω από την αμμουδιά του Πλατύ, τρία χιλιόμετρα από τη Μύρινα, με θέα στα δυτικά, εκεί που δύει ο ήλιος.</p>
       <div class="sect">Αποστάσεις από τη Μύρινα</div>
       <ul class="pl-dist"><li><span>Μύρινα</span><i></i><b>3 χλμ</b></li><li><span>Κάσπακας</span><i></i><b>5,5 χλμ</b></li><li><span>Θάνος</span><i></i><b>6 χλμ</b></li><li><span>Αεροδρόμιο</span><i></i><b>18 χλμ</b></li><li><span>Μούδρος</span><i></i><b>30 χλμ</b></li><li><span>Ηφαιστεία</span><i></i><b>38,5 χλμ</b></li></ul>
-      <a class="pill" href="https://www.google.com/maps/search/?api=1&query=39.861615,25.077878" target="_blank" rel="noopener">Οδηγίες στο Google Maps</a> <a class="pill" href="#map">Δες τον 3D χάρτη</a></div>
+      <a class="pill" href="https://www.google.com/maps/search/?api=1&query=39.861615,25.077878" target="_blank" rel="noopener">Οδηγίες στο Google Maps</a> <a class="pill" href="#map">Δες τον 3D χάρτη</a> <a class="pill" href="/Presidential-Group/lemnos/">Οδηγός Λήμνου</a></div>
   </section>
 
   <section class="grow" id="book" data-scene="grow"><div class="pinwrap">
@@ -1097,8 +1098,8 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
       <nav class="f-arches" aria-label="Οι κατοικίες" id="fArches"></nav>
     </div>
     <div class="f-cols">
-      <div><h4>Λήμνος</h4><p><b>Sotiris Hotel Apartments</b><br>Λύσης Κύπρου 3, Μύρινα</p><p><b>Presidential Lemnos Residences</b><br>Πλατύ Λήμνου</p></div>
-      <div><h4>Λέσβος</h4><p><b>Presidential Beach Villa</b><br>Μυτιλήνη</p><p><b>Presidential Sea View</b><br>Μυτιλήνη</p></div>
+      <div><h4>Λήμνος</h4><p><b>Sotiris Hotel Apartments</b><br>Λύσης Κύπρου 3, Μύρινα</p><p><b>Presidential Lemnos Residences</b><br>Πλατύ Λήμνου</p><p><a class="f-guide" href="/Presidential-Group/lemnos/">Οδηγός Λήμνου →</a></p></div>
+      <div><h4>Λέσβος</h4><p><b>Presidential Beach Villa</b><br>Μυτιλήνη</p><p><b>Presidential Sea View</b><br>Μυτιλήνη</p><p><a class="f-guide" href="/Presidential-Group/lesvos/">Οδηγός Λέσβου →</a></p></div>
       <div><h4>Εξερεύνησε</h4><p><a href="#top">Αρχική</a><br><a href="#map">Ο χάρτης των νησιών</a><br><a href="#residences">Οι κατοικίες</a><br><a href="#concept">Η ιδέα</a></p></div>
       <div><h4>Ώρες επικοινωνίας</h4><p>Καθημερινά<br>09:00 – 22:00</p><p class="f-note">Απάντηση εντός της ημέρας</p></div>
     </div>
@@ -1547,7 +1548,7 @@ function renderProp(p){
     <div class="pl-copy"><span class="lbl">Τοποθεσία</span><h2 class="d" data-rise>${p.town},<br>${p.islandName}</h2><p>${p.locText}</p>
       <div class="sect">Αποστάσεις από ${p.from}</div>
       <ul class="pl-dist">${p.dist.map(([a,b]) => `<li><span>${a}</span><i></i><b>${b}</b></li>`).join('')}</ul>
-      <a class="pill" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Οδηγίες στο Google Maps</a> <a class="pill" href="#map">Δες τον 3D χάρτη</a></div>
+      <a class="pill" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Οδηγίες στο Google Maps</a> <a class="pill" href="#map">Δες τον 3D χάρτη</a> <a class="pill" href="/Presidential-Group/${p.island}/">Οδηγός ${p.island==='lemnos'?'Λήμνου':'Λέσβου'}</a></div>
   </section>
 
   <section class="grow" id="book" data-scene="grow"><div class="pinwrap">
