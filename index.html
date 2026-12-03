@@ -804,6 +804,13 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
 
 @media (max-width:760px){ .grain{animation:none} .chrome{mix-blend-mode:normal} }
 .f-book{margin-top:26px}.f-book .lbl{display:block;margin-bottom:10px;opacity:.7}.f-book>div{display:flex;flex-wrap:wrap;gap:8px}.f-book .pill{margin-top:0;font-size:10px;padding:10px 16px;color:var(--white);border-color:rgba(231,211,164,.55)}.f-book .pill:hover{background:var(--gold-soft);color:var(--ink)}
+.p-score{display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;color:#fff;text-decoration:none}
+.p-score b{display:grid;place-items:center;min-width:44px;height:44px;padding:0 6px;border-radius:10px 10px 10px 0;background:#003b95;font-family:var(--sans);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.p-score span{text-shadow:0 1px 10px rgba(0,0,0,.6);font-size:12px;font-weight:700;letter-spacing:.04em;line-height:1.25}.p-score small{display:block;font-size:10px;font-weight:600;color:var(--gold-soft);letter-spacing:.14em;text-transform:uppercase}
+.pl-copy .pill{margin-right:8px}
+.pl-gmap{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;filter:saturate(.85) contrast(1.05)}
+.pl-open{position:absolute;inset:0;z-index:2}
+.pl-map .pl-lbl{left:50%;top:auto;bottom:22px;transform:translateX(-50%);z-index:3;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
 
@@ -1030,8 +1037,8 @@ const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
 const lerp = (a,b,t) => a + (b-a)*t;
 
 const PROPS = [
-  { id:'presidential-lemnos-villas', booking:'https://www.booking.com/Share-Cee8HQ6', slug:'lemnos-residences', n:'1', island:'lemnos', name:'Lemnos Residences', full:'Presidential Lemnos Residences', t1:'Lemnos', t2:'Residences',
-    loc:'Πλατύ · Λήμνος', town:'Πλατύ', islandName:'Λήμνος', from:'τη Μύρινα', lon:25.0779, lat:39.8571,
+  { id:'presidential-lemnos-villas', score:'9,0', booking:'https://www.booking.com/Share-Cee8HQ6', slug:'lemnos-residences', n:'1', island:'lemnos', name:'Lemnos Residences', full:'Presidential Lemnos Residences', t1:'Lemnos', t2:'Residences',
+    loc:'Πλατύ · Λήμνος', town:'Πλατύ', islandName:'Λήμνος', from:'τη Μύρινα', lon:25.077878, lat:39.861615,
     short:'Πέτρινες βίλες με infinity πισίνες στο ηλιοβασίλεμα.',
     lead:'Πέτρινες βίλες πάνω από το Πλατύ, με ιδιωτικές infinity πισίνες που κοιτάζουν κατευθείαν στο ηλιοβασίλεμα του Αιγαίου.',
     quote:'Η πισίνα ανάβει, ο ήλιος σβήνει στη θάλασσα και το νησί ησυχάζει',
@@ -1039,30 +1046,30 @@ const PROPS = [
     feats:['Ιδιωτική infinity πισίνα','Θέα στο ηλιοβασίλεμα','Πέτρινη αρχιτεκτονική','Μαρμάρινα μπάνια','Πλήρως εξοπλισμένη κουζίνα','Βεράντα με lounge'],
     facts:[['Νησί','Λήμνος'],['Περιοχή','Πλατύ'],['Από Μύρινα','3 χλμ'],['Αεροδρόμιο','18 χλμ']], featImg:11, bookImg:9,
     dist:[['Μύρινα','3 χλμ'],['Κάσπακας','5,5 χλμ'],['Θάνος','6 χλμ'],['Αεροδρόμιο','18 χλμ'],['Μούδρος','30 χλμ'],['Ηφαιστεία','38,5 χλμ']] },
-  { id:'sotiris-hotel', booking:'https://www.booking.com/hotel/gr/sotiris-limnos.html', slug:'sotiris-hotel', n:'2', island:'lemnos', name:'Sotiris Hotel', full:'Sotiris Hotel Apartments', t1:'Sotiris', t2:'Hotel',
-    loc:'Μύρινα · Λήμνος', town:'Μύρινα', islandName:'Λήμνος', from:'τη Μύρινα', lon:25.064, lat:39.88,
+  { id:'sotiris-hotel', score:'9,2', booking:'https://www.booking.com/hotel/gr/sotiris-limnos.html', slug:'sotiris-hotel', n:'2', island:'lemnos', name:'Sotiris Hotel', full:'Sotiris Hotel Apartments', t1:'Sotiris', t2:'Hotel',
+    loc:'Μύρινα · Λήμνος', town:'Μύρινα', islandName:'Λήμνος', from:'τη Μύρινα', lon:25.06505, lat:39.88555,
     short:'Κλασική φιλοξενία στην καρδιά της Μύρινας.',
-    lead:'21 στούντιο και σουίτες μέσα σε κήπο, 150 μέτρα από την αμμουδιά στα Ρηχά Νερά και λίγα βήματα από το κέντρο της Μύρινας, με θέα στο φωτισμένο κάστρο.',
+    lead:'Στούντιο και σουίτες μέσα σε κήπο, 150 μέτρα από την αμμουδιά στα Ρηχά Νερά και λίγα βήματα από το κέντρο της Μύρινας, με θέα στο φωτισμένο κάστρο.',
     quote:'Το βράδυ το κάστρο της Μύρινας φωτίζεται ακριβώς απέναντι από το μπαλκόνι σου',
     locText:'Στη Μύρινα, την πρωτεύουσα της Λήμνου, στη διεύθυνση Λύσης Κύπρου 3, δίπλα σε πευκόδασος. Η παραλία Ρηχά Νερά είναι στα 150 μέτρα και ο Ρωμέικος Γιαλός με τις ταβέρνες σε δέκα λεπτά με τα πόδια.',
-    feats:['Παραλία στα 150 μ.','Κήπος με φοίνικες','Ρεσεψιόν & lounge','Θέα στο κάστρο','6 σουίτες & 15 στούντιο','Μπαλκόνι σε κάθε δωμάτιο'],
+    feats:['Παραλία στα 150 μ.','Κήπος με φοίνικες','Ρεσεψιόν & lounge','Θέα στο κάστρο','Σουίτες & στούντιο','Μπαλκόνι σε κάθε δωμάτιο'],
     facts:[['Περιοχή','Μύρινα'],['Διεύθυνση','Λύσης Κύπρου 3'],['Παραλία','150 μ.'],['Αεροδρόμιο','18 χλμ']], featImg:8, bookImg:0,
     dist:[['Ρηχά Νερά','150 μ.'],['Κέντρο Μύρινας','350 μ.'],['Λιμάνι','1,8 χλμ'],['Πλατύ','3 χλμ'],['Αεροδρόμιο','18 χλμ'],['Μούδρος','30 χλμ'],['Ηφαιστεία','38,5 χλμ']] },
-  { id:'presidential-beach-villa', booking:'https://www.booking.com/Share-n74eLa', slug:'beach-villa', n:'3', island:'lesvos', name:'Beach Villa', full:'Presidential Beach Villa', t1:'Beach', t2:'Villa',
-    loc:'Μυτιλήνη · Λέσβος', town:'Μυτιλήνη', islandName:'Λέσβος', from:'τη Μυτιλήνη', lon:26.5201, lat:39.0945,
+  { id:'presidential-beach-villa', score:'10', booking:'https://www.booking.com/Share-n74eLa', slug:'beach-villa', n:'3', island:'lesvos', name:'Beach Villa', full:'Presidential Beach Villa', t1:'Beach', t2:'Villa',
+    loc:'Μυτιλήνη · Λέσβος', town:'Μυτιλήνη', islandName:'Λέσβος', from:'τη Μυτιλήνη', lon:26.520299, lat:39.089136,
     short:'Βίλα πάνω στο νερό, με πισίνα, γυμναστήριο και game room.',
     lead:'Σύγχρονη βίλα μέσα σε αιωνόβιο ελαιώνα, ακριβώς πάνω στη θάλασσα, με infinity πισίνα που σμίγει με τον ορίζοντα.',
     quote:'Από την πισίνα στη θάλασσα, μέσα από τα αιωνόβια ελαιόδεντρα',
-    locText:'Στην ακτή κοντά στη Μυτιλήνη, μέσα σε ελαιώνα που κατεβαίνει ως το νερό, με θέα στον κόλπο και τα βουνά απέναντι.',
+    locText:'Στην ανατολική ακτή του Κόλπου της Γέρας, κοντά στη Μυτιλήνη, μέσα σε ελαιώνα που κατεβαίνει ως το νερό, με θέα στον κόλπο και τα βουνά απέναντι.',
     feats:['Infinity πισίνα με θέα','Πρόσβαση στη θάλασσα','Γυμναστήριο','Game room','Τραπεζαρία δίπλα στην πισίνα','Αιωνόβιος ελαιώνας'],
     facts:[['Νησί','Λέσβος'],['Περιοχή','Μυτιλήνη'],['Θάλασσα','Μπροστά'],['Αεροδρόμιο','11 χλμ']], featImg:1, bookImg:2,
     dist:[['Αεροδρόμιο','11 χλμ'],['Μονή Αγ. Ραφαήλ','15 χλμ'],['Μανταμάδος','36 χλμ'],['Καλλονή','40 χλμ'],['Πλωμάρι','45 χλμ'],['Μόλυβος','62 χλμ']] },
-  { id:'presidential-sea-view', booking:'https://www.booking.com/Share-Mv20Mq', slug:'sea-view', n:'4', island:'lesvos', name:'Sea View', full:'Presidential Sea View', t1:'Sea', t2:'View',
-    loc:'Μυτιλήνη · Λέσβος', town:'Μυτιλήνη', islandName:'Λέσβος', from:'τη Μυτιλήνη', lon:26.5105, lat:39.1115,
+  { id:'presidential-sea-view', score:'9,4', booking:'https://www.booking.com/Share-Mv20Mq', slug:'sea-view', n:'4', island:'lesvos', name:'Sea View', full:'Presidential Sea View', t1:'Sea', t2:'View',
+    loc:'Μυτιλήνη · Λέσβος', town:'Μυτιλήνη', islandName:'Λέσβος', from:'τη Μυτιλήνη', lon:26.532428, lat:39.080262,
     short:'Μοντέρνα διαμερίσματα με θέα στον κόλπο.',
     lead:'Φωτεινά, μινιμαλιστικά διαμερίσματα με τζαμαρίες από το πάτωμα ως το ταβάνι και θέα στον κόλπο μέσα από τα ελαιόδεντρα.',
     quote:'Το πρωινό σερβίρεται με θέα στον κόλπο, μέσα από τις τζαμαρίες',
-    locText:'Λίγα λεπτά από τη Μυτιλήνη, ανάμεσα στα ελαιόδεντρα, με ανοιχτή θέα στον κόλπο και εύκολη πρόσβαση στην πόλη και το αεροδρόμιο.',
+    locText:'Λίγα λεπτά από τη Μυτιλήνη, ανάμεσα στα ελαιόδεντρα, με ανοιχτή θέα στον Κόλπο της Γέρας και εύκολη πρόσβαση στην πόλη και το αεροδρόμιο.',
     feats:['Θέα στον κόλπο','Τζαμαρίες από πάτωμα ως ταβάνι','Πλήρως εξοπλισμένη κουζίνα','Κλιματισμός σε κάθε υπνοδωμάτιο','Μπαλκόνι','Δωρεάν ιδιωτικό πάρκινγκ'],
     facts:[['Νησί','Λέσβος'],['Περιοχή','Μυτιλήνη'],['Θέα','Κόλπος'],['Αεροδρόμιο','10 χλμ']], featImg:0, bookImg:8,
     dist:[['Αεροδρόμιο','10 χλμ'],['Μονή Αγ. Ραφαήλ','15 χλμ'],['Μανταμάδος','36 χλμ'],['Καλλονή','40 χλμ'],['Πλωμάρι','45 χλμ'],['Πέτρα','60 χλμ']] },
@@ -1195,6 +1202,7 @@ async function initMap(){
   rig.target = VIEWS.all.target.clone();
   LABEL_POS.lemnos = C.lemnos.clone().add(new THREE.Vector3(17,TOP+2,7)); LABEL_POS.lesvos = C.lesvos.clone().add(new THREE.Vector3(-16,TOP+3,-12));
   LABEL_POS.lesvos_m = C.lesvos.clone().add(new THREE.Vector3(-4,TOP,24));
+  LABEL_POS.lemnos_m = C.lemnos.clone().add(new THREE.Vector3(2,TOP,14));
   buildOverlay();
   resize();
   // spread the GPU work over several frames so scrolling never freezes
@@ -1342,6 +1350,7 @@ const ROOMS = { bedroom:'Υπνοδωμάτιο', kitchen:'Κουζίνα', bath
   gym:'Γυμναστήριο', beach:'Παραλία', 'outdoor-dining':'Τραπεζαρία έξω', balcony:'Μπαλκόνι', garden:'Ελαιώνας', 'sitting-area':'Καθιστικό', stairs:'Σκάλα', hallway:'Διάδρομος' };
 const roomOf = f => { const b = f.split('/')[1].replace(/-\d+\.jpg$/, ''); const k = Object.keys(ROOMS).sort((a,c) => c.length - a.length).find(k => b.endsWith('-'+k)); return ROOMS[k] || ''; };
 const CIRC = '<svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="64" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-dasharray="110 16 3 16"/></svg>';
+const scoreWord = s => parseFloat(s.replace(',','.')) >= 9.5 ? 'Εξαιρετικό' : parseFloat(s.replace(',','.')) >= 9 ? 'Υπέροχο' : 'Πολύ καλό';
 function islandTerrainMeta(p){
   const M = HF.meta[p.island], [x,z] = proj(p.lon, p.lat);
   return { u:(x - M.x0)/M.span, v:(z - M.z0)/M.span, z: p.island === 'lemnos' ? 3.2 : 4.4 };
@@ -1352,7 +1361,7 @@ function renderProp(p){
   <section class="p-hero" data-scene="phero"><div class="pinwrap">
     <div class="ph-wrap"><img class="cover" src="${A.IMG[p.hero]}" alt="${p.full}" data-file="${p.hero}"></div>
     <div class="shade"></div>
-    <div class="p-title"><span class="lbl">${p.loc}</span><h1 class="d">${p.t1}<br>${p.t2}</h1><span class="sc">Presidential</span></div>
+    <div class="p-title"><a class="p-score" href="${p.booking}" target="_blank" rel="noopener" aria-label="Βαθμολογία ${p.score} στα 10 στο Booking.com"><b>${p.score}</b><span>Booking.com<small>${scoreWord(p.score)} · /10</small></span></a><span class="lbl">${p.loc}</span><h1 class="d">${p.t1}<br>${p.t2}</h1><span class="sc">Presidential</span></div>
     <a class="p-back" href="#map">← Πίσω στον χάρτη</a>
     <nav class="p-switch" aria-label="Άλλες κατοικίες">${PROPS.map(q => `<a href="#${q.slug}" ${q===p?'aria-current="page"':''}><i>${q.n}</i>${q.name}</a>`).join('')}</nav>
     <a class="circ" href="#book" style="color:#fff">${CIRC}Κάνε<br>κράτηση</a>
@@ -1384,19 +1393,20 @@ function renderProp(p){
 
   <section class="p-loc" id="location">
     <div class="pl-map" role="img" aria-label="Η θέση της κατοικίας στη ${p.islandName}">
-      <div class="pl-tex" style="background-image:url(${HF[p.island+'_tex']});width:${T.z*100}%;height:${T.z*100}%;left:${50 - T.u*T.z*100}%;top:${50 - T.v*T.z*100}%"></div>
-      <span class="pl-ring"></span><span class="pl-pin">${p.n}</span><span class="pl-lbl">${p.name}<small>${p.town} · ${p.islandName}</small></span>
+      <div class="pl-tex" style="background-image:url(${HF[p.island+'_tex']});width:${T.z*100}%;height:${T.z*80}%;left:${50 - T.u*T.z*100}%;top:${50 - T.v*T.z*80}%;transform-origin:${T.u*100}% ${T.v*100}%"></div>
+      <iframe class="pl-gmap" src="https://maps.google.com/maps?q=${p.lat},${p.lon}&t=k&z=16&hl=el&output=embed" loading="lazy" tabindex="-1" title="Δορυφορικός χάρτης: ${p.full}" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <a class="pl-open" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener" aria-label="Άνοιγμα στο Google Maps"></a><span class="pl-lbl">${p.name}<small>${p.town} · ${p.islandName}</small></span>
     </div>
     <div class="pl-copy"><span class="lbl">Τοποθεσία</span><h2 class="d" data-rise>${p.town},<br>${p.islandName}</h2><p>${p.locText}</p>
       <div class="sect">Αποστάσεις από ${p.from}</div>
       <ul class="pl-dist">${p.dist.map(([a,b]) => `<li><span>${a}</span><i></i><b>${b}</b></li>`).join('')}</ul>
-      <a class="pill" href="#map">Δες τον 3D χάρτη</a></div>
+      <a class="pill" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Οδηγίες στο Google Maps</a> <a class="pill" href="#map">Δες τον 3D χάρτη</a></div>
   </section>
 
   <section class="grow" id="book" data-scene="grow"><div class="pinwrap">
     <div class="frame"><img src="${A.IMG[ph[p.bookImg]]}" alt="" data-file="${ph[p.bookImg]}"></div>
     <div class="huge d">Book<br>your stay<span class="sub">${p.full}</span></div>
-    <div class="after"><p class="d">Κλείσε απευθείας μαζί μας ή μέσω Booking.com</p><span class="lbl">Τηλ. 690 948 4988 · 693 469 8929</span>
+    <div class="after"><p class="d">Κλείσε απευθείας μαζί μας ή μέσω Booking.com</p><span class="lbl">Booking.com ${p.score}/10 · Τηλ. 690 948 4988 · 693 469 8929</span>
       <div class="ba"><a class="pill solid" href="${p.booking}" target="_blank" rel="noopener">Κράτηση στο Booking.com</a><button class="pill light" data-copy="+30 690 948 4988">Αντιγραφή τηλεφώνου</button></div></div>
   </div></section>
 
