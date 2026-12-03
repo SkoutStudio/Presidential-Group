@@ -5,7 +5,7 @@
                      --noindex --out ../presidential-group-demo
 
 Output: index.html, one folder per residence (lemnos-residences/, sotiris-hotel/, beach-villa/,
-sea-view/), travel guides (lemnos/, lesvos/, from src/guides.json), 404.html, sitemap.xml, robots.txt, assets/ (map textures, icons, share images).
+sea-view/), travel guides (lemnos/, lesvos/, from src/guides.json), the Beach Villa ad page (villa-gera/, from src/campaign.json, via campaign.py), 404.html, sitemap.xml, robots.txt, assets/ (map textures, icons, share images).
 Photos are read from photos/ (JPEG plus -800.webp and -1600.webp next to each).
 """
 import argparse, base64, datetime, html, json, re, shutil
@@ -64,6 +64,8 @@ def icons_and_share_images(out, seo):
     pages = [("home", seo["home"]["image"])] + [
         (slug, json.loads((SRC / "assets.json").read_text(encoding="utf-8"))["HERO"][p["id"]])
         for slug, p in seo["pages"].items()]
+    camp = json.loads((SRC / "campaign.json").read_text(encoding="utf-8"))
+    pages.append((camp["path"], camp["hero"]))
     pages += [(k, g["hero"]) for k, g in json.loads((SRC / "guides.json").read_text(encoding="utf-8")).items()]
     for slug, img in pages:
         im = Image.open(ROOT / "photos" / img).convert("RGB")
@@ -351,6 +353,11 @@ def main():
     for key in guides:
         (out / key).mkdir(exist_ok=True)
         (out / key / "index.html").write_text(guide_page(seo, guides, key, site, args.noindex, base_path, assets), encoding="utf-8")
+
+    import campaign                                          # ad landing page, kept out of search results
+    camp = json.loads((SRC / "campaign.json").read_text(encoding="utf-8"))
+    (out / camp["path"]).mkdir(exist_ok=True)
+    (out / camp["path"] / "index.html").write_text(campaign.page(seo, camp, site, base_path, args.noindex), encoding="utf-8")
 
     (out / "404.html").write_text(f"""<!doctype html><html lang="el"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Η σελίδα δεν βρέθηκε · {esc(seo['brand'])}</title>

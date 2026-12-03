@@ -1,0 +1,30 @@
+{
+  "_help": "Ρυθμίσεις της σελίδας καμπάνιας Beach Villa (/villa-gera/). Μετά από κάθε αλλαγή: python3 build.py",
+  "path": "villa-gera",
+  "code": "GERA26",
+  "whatsapp": "+30 690 948 4988",
+  "phone": "+30 690 948 4988",
+  "email": "",
+  "perk": "",
+  "meta_pixel_id": "",
+  "ga4_id": "",
+  "title": "Presidential Beach Villa · Ιδιωτική βίλα πάνω στη θάλασσα, Λέσβος",
+  "description": "Βίλα με infinity πισίνα πάνω στον Κόλπο της Γέρας, μέσα σε αιωνόβιο ελαιώνα. Ιδιωτικότητα, θάλασσα στα πόδια σας και 10/10 από τους επισκέπτες της. Ζητήστε διαθεσιμότητα.",
+  "hero": "presidential-beach-villa/presidential-beach-villa-pool-02.jpg",
+  "aerial": "presidential-beach-villa/presidential-beach-villa-exterior-01.jpg",
+  "gallery": [
+    "presidential-beach-villa/presidential-beach-villa-pool-05.jpg",
+    "presidential-beach-villa/presidential-beach-villa-outdoor-dining-01.jpg",
+    "presidential-beach-villa/presidential-beach-villa-living-room-03.jpg",
+    "presidential-beach-villa/presidential-beach-villa-bedroom-04.jpg",
+    "presidential-beach-villa/presidential-beach-villa-pool-07.jpg",
+    "presidential-beach-villa/presidential-beach-villa-dining-03.jpg",
+    "presidential-beach-villa/presidential-beach-villa-bathroom-02.jpg",
+    "presidential-beach-villa/presidential-beach-villa-terrace-01.jpg",
+    "presidential-beach-villa/presidential-beach-villa-kitchen-02.jpg",
+    "presidential-beach-villa/presidential-beach-villa-game-room-03.jpg",
+    "presidential-beach-villa/presidential-beach-villa-gym-01.jpg",
+    "presidential-beach-villa/presidential-beach-villa-garden-02.jpg"
+  ],
+  "evening": "presidential-beach-villa/presidential-beach-villa-beach-01.jpg"
+}
