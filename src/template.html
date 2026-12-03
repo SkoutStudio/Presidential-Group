@@ -1,4 +1,3 @@
-<title>Presidential Group</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:ital,wdth,wght@0,62.5..100,300..600;1,62.5..100,300..500&family=Pinyon+Script&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1018,9 +1017,61 @@ document.body.classList.add('mapv-' + '__MAPV__');
 const A = __ASSETS__;            // { IMG: {filename: dataURI}, SLOT: {slot: filename}, GAL: {propertyId: [filenames]} }
 const ISLANDS = __ISLANDS__;
 const HF = __HF__;   // Higgsfield terrain textures, heightmaps, coast masks, clouds
+/* ---------- addresses ----------
+   PATHMODE (the published site): each residence has its own address, e.g. /beach-villa/,
+   so search engines see five real pages. Otherwise (single-file preview) residences use #beach-villa. */
+const PATHMODE = __PATHMODE__;
+const SLUG_RE = /\/(lemnos-residences|sotiris-hotel|beach-villa|sea-view)\/?(?:index\.html)?$/;
+const pathSlug = () => PATHMODE ? ((location.pathname.match(SLUG_RE) || [])[1] || '') : '';
+const START_SLUG = pathSlug();
+const BASE = PATHMODE ? location.pathname.replace(SLUG_RE, '/').replace(/index\.html$/, '') : location.pathname + location.search;
+// Photo and texture paths become absolute (/…/photos/x.jpg) so they work from any address.
+if (PATHMODE){ for (const k in A.IMG) A.IMG[k] = BASE + A.IMG[k];
+  for (const k in HF) if (typeof HF[k] === 'string' && !HF[k].startsWith('data:')) HF[k] = BASE + HF[k]; }
+const SEO = __SEO__;
+// Title, description and canonical address follow the page being shown.
+function setMeta(slug){
+  const d = slug ? SEO.pages[slug] : SEO.home; if (!d) return;
+  document.title = d.title;
+  const m = document.querySelector('meta[name="description"]'); if (m) m.content = d.description;
+  const c = document.querySelector('link[rel="canonical"]'); if (c && c.dataset.site) c.href = c.dataset.site + (slug ? slug + '/' : '');
+}
+const curSlug = () => PATHMODE ? pathSlug() : location.hash.slice(1);
+const propHref = slug => PATHMODE ? BASE + slug + '/' : '#' + slug;
 const src = slot => A.IMG[A.SLOT[slot]];
-document.querySelectorAll('[data-img]').forEach(el => { el.decoding = 'async'; el.loading = 'lazy'; el.src = src(el.dataset.img); el.dataset.file = A.SLOT[el.dataset.img]; });
-document.querySelectorAll('[data-bg]').forEach(el => { el.style.backgroundImage = `url(${src(el.dataset.bg)})`; el.dataset.file = A.SLOT[el.dataset.bg]; });
+// Responsive photos: every photo has an 800px and a 1600px WebP next to the JPEG.
+// Phones get the 800px file (screen density capped at 2x), laptops the 1600px one.
+const RS_FULL = '(max-width:760px) and (min-resolution:2.5dppx) 66vw, 100vw';
+const RS_HALF = '(max-width:760px) and (min-resolution:2.5dppx) 66vw, (max-width:760px) 100vw, 50vw';
+const RS_THUMB = '(max-width:760px) 40vw, 220px';
+const rsSet = p => { const b = p.replace(/\.jpg$/, ''); return `${b}-800.webp 800w, ${b}-1600.webp 1600w`; };
+const rs = (p, s = RS_FULL) => `src="${p}" srcset="${rsSet(p)}" sizes="${s}"`;
+const setRs = (img, p, s = RS_FULL) => { img.sizes = s; img.srcset = rsSet(p); img.src = p; };
+document.querySelectorAll('[data-img]').forEach(el => { el.decoding = 'async'; el.loading = 'lazy'; setRs(el, src(el.dataset.img)); el.dataset.file = A.SLOT[el.dataset.img]; });
+// A photo that fails (slow or dropped connection) is requested again, up to three times.
+addEventListener('error', e => {
+  const i = e.target; if (!(i instanceof HTMLImageElement)) return;
+  const s = i.getAttribute('src') || ''; if (!s || s.startsWith('data:')) return;
+  const n = +(i.dataset.retry || 0); if (n >= 3) return; i.dataset.retry = n + 1;
+  setTimeout(() => { const q = '?r=' + (n + 1); if (i.srcset) i.srcset = i.srcset.replace(/\.webp(\?r=\d+)?/g, '.webp' + q); i.src = s.split('?')[0] + q; }, 900 * (n + 1));
+}, true);
+// Photos up to ~3 screens below the visitor are fetched ahead of time, so they are ready
+// when scrolled to. Nothing is fetched ahead when the phone asks to save data.
+const saveData = !!(navigator.connection && navigator.connection.saveData);
+let warmT = 0;
+function warmImages(){
+  if (saveData) return;
+  const lim = innerHeight * 3.2;
+  document.querySelectorAll('img[loading="lazy"]').forEach(i => {
+    if (i.closest('[hidden]') || (i.complete && i.naturalWidth)) return;
+    const r = i.getBoundingClientRect();
+    if (r.bottom > -innerHeight && r.top < lim) i.loading = 'eager';
+  });
+}
+const warmSoon = () => { clearTimeout(warmT); warmT = setTimeout(() => (window.requestIdleCallback || setTimeout)(warmImages, { timeout:1500 }), 1200); };
+addEventListener('scroll', () => { if (!warmT || warmT === -1) return; clearTimeout(warmT); warmT = setTimeout(warmImages, 250); }, { passive:true });
+if (document.readyState === 'complete') warmSoon(); else addEventListener('load', warmSoon, { once:true });
+document.querySelectorAll('[data-bg]').forEach(el => { const f = src(el.dataset.bg).replace(/\.jpg$/, innerWidth * Math.min(devicePixelRatio || 1, 2) <= 900 ? '-800.webp' : '-1600.webp'); el.style.backgroundImage = `url(${f})`; el.dataset.file = A.SLOT[el.dataset.bg]; });
 
 const clamp = (v,a=0,b=1) => Math.min(b, Math.max(a, v));
 const seg = (p,a,b) => clamp((p-a)/(b-a));
@@ -1072,10 +1123,16 @@ const PAGE = Object.fromEntries(PROPS.map(p => [p.slug, p]));
 /* ---------- smooth scroll ---------- */
 let lenis = null;
 try { if (window.Lenis && !matchMedia('(prefers-reduced-motion: reduce)').matches) lenis = new Lenis({ lerp:.09, smoothWheel:true }); } catch(e) { lenis = null; }
+if (PATHMODE && /^#(lemnos-residences|sotiris-hotel|beach-villa|sea-view)$/.test(location.hash)) history.replaceState(null, '', BASE + location.hash.slice(1) + '/');
 const goTop = y => lenis ? lenis.scrollTo(y, { duration:1.6 }) : scrollTo({ top:y, behavior:'smooth' });
 document.addEventListener('click', e => {
-  const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented) return;
-  const id = a.getAttribute('href').slice(1); e.preventDefault();
+  const a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  const href = a.getAttribute('href');
+  if (PATHMODE && !href.startsWith('#') && a.origin === location.origin && !a.target){ const m = a.pathname.match(SLUG_RE);
+    if (m && PAGE[m[1]]){ e.preventDefault(); return goProp(PAGE[m[1]]); }
+    if (a.pathname === BASE && !a.hash){ e.preventDefault(); return goHomeAt('top'); } }
+  if (!href.startsWith('#')) return;
+  const id = href.slice(1); e.preventDefault();
   if (PAGE[id]) return goProp(PAGE[id]);
   if (id === 'top') return homeEl.hidden ? goHomeAt('top') : goTop(0);
   if (id === 'map') return goHomeAt('map');
@@ -1088,8 +1145,8 @@ document.getElementById('toTop').onclick = () => goTop(0);
 /* ---------- intro → hero ---------- */
 const startOpen = () => { document.body.classList.add('opened'); document.getElementById('lock').style.opacity = 0;
   setTimeout(() => document.body.classList.add('ready'), 1400); setTimeout(() => document.body.classList.add('settled'), 5200); };
-const heroReady = (() => { const i = new Image(); i.src = src('hero_day'); return i.decode ? i.decode().catch(() => {}) : Promise.resolve(); })();
-if (!PAGE[location.hash.slice(1)])
+const heroReady = (() => { const i = new Image(); setRs(i, src('hero_day')); return i.decode ? i.decode().catch(() => {}) : Promise.resolve(); })();
+if (!PAGE[curSlug()])
   Promise.race([Promise.all([document.fonts ? document.fonts.ready : 0, heroReady]), new Promise(r => setTimeout(r, 4000))]).then(() => setTimeout(startOpen, 500));
 const hero = document.getElementById('hero');
 // Sunset photo by day, lit-pool photo at night, chosen from the visitor's local time.
@@ -1242,9 +1299,9 @@ function buildOverlay(){
   PROPS.forEach(p => {
     p.line = document.createElementNS('http://www.w3.org/2000/svg', 'line'); leaders.appendChild(p.line);
     p.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); p.dot.setAttribute('r', 4); leaders.appendChild(p.dot);
-    const el = document.createElement('a'); el.href = '#' + p.slug; el.className = 'pin'; el.setAttribute('aria-label', p.full + ', ' + p.loc);
+    const el = document.createElement('a'); el.href = propHref(p.slug); el.className = 'pin'; el.setAttribute('aria-label', p.full + ', ' + p.loc);
     el.innerHTML = `<span class="head"><i class="n">${p.n}</i><svg class="em" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 9c6-6 12-6 18 0s12 6 18 0M2 17c6-6 12-6 18 0s12 6 18 0" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
-      <span class="tag"><span class="th"><img src="${A.IMG[p.hero]}" alt=""></span><span class="tx"><i class="rn">${ROMAN[p.n]}</i><b>${p.name}</b><small>${p.town} · ${p.islandName}</small></span></span>`;
+      <span class="tag"><span class="th"><img ${rs(A.IMG[p.hero], RS_THUMB)} alt=""></span><span class="tx"><i class="rn">${ROMAN[p.n]}</i><b>${p.name}</b><small>${p.town} · ${p.islandName}</small></span></span>`;
     el.addEventListener('click', e => { e.preventDefault(); goProp(p); });
     el.addEventListener('mouseenter', () => hl(p, true)); el.addEventListener('mouseleave', () => hl(p, false));
     el.addEventListener('focus', () => hl(p, true)); el.addEventListener('blur', () => hl(p, false));
@@ -1287,7 +1344,7 @@ function placeOverlay(){
     p.line.style.opacity = p.dot.style.opacity = o.vis ? 1 : 0; });
 }
 const navBtns = [...document.querySelectorAll('.islands-nav button')], mapui = document.getElementById('mapui');
-document.getElementById('legend').innerHTML = '<span class="lg-h">Οι κατοικίες</span>' + PROPS.map(p => `<a href="#${p.slug}" data-slug="${p.slug}"><span class="th"><img src="${A.IMG[p.hero]}" alt=""></span><i class="n">0${p.n}</i><i class="rn">${ROMAN[p.n]}</i><span class="tx"><b>${p.name}</b><small>${p.loc}</small></span><span class="dots"></span><span class="isl">${p.islandName}</span></a>`).join('');
+document.getElementById('legend').innerHTML = '<span class="lg-h">Οι κατοικίες</span>' + PROPS.map(p => `<a href="${propHref(p.slug)}" data-slug="${p.slug}"><span class="th"><img ${rs(A.IMG[p.hero], RS_THUMB)} loading="lazy" alt=""></span><i class="n">0${p.n}</i><i class="rn">${ROMAN[p.n]}</i><span class="tx"><b>${p.name}</b><small>${p.loc}</small></span><span class="dots"></span><span class="isl">${p.islandName}</span></a>`).join('');
 document.querySelectorAll('.legend a').forEach(a => { const p = PAGE[a.dataset.slug];
   a.addEventListener('click', e => { e.preventDefault(); goProp(p); });
   a.addEventListener('mouseenter', () => hl(p, true)); a.addEventListener('mouseleave', () => hl(p, false)); });
@@ -1307,17 +1364,17 @@ function curtain(mid){
 }
 function goProp(p){
   if (!p) return;
-  if (location.hash.slice(1) === p.slug) return;
-  if (renderer && mapVisible){ goTo(p.id, 900); setTimeout(() => { location.hash = p.slug; }, 420); }
-  else location.hash = p.slug;
+  if (curSlug() === p.slug) return;
+  const go = () => { if (PATHMODE){ history.pushState(null, '', BASE + p.slug + '/'); route(); } else location.hash = p.slug; };
+  if (renderer && mapVisible){ goTo(p.id, 900); setTimeout(go, 420); } else go();
 }
 function goHomeAt(id){
   pendingHomeTarget = id;
-  if (PAGE[location.hash.slice(1)]){ history.pushState(null, '', location.pathname + location.search); route(); }
+  if (PAGE[curSlug()]){ history.pushState(null, '', PATHMODE ? BASE : location.pathname + location.search); route(); }
   else route();
 }
 function route(first){
-  const p = PAGE[location.hash.slice(1)];
+  const p = PAGE[curSlug()];
   if (first){ if (p){ document.body.classList.add('opened','ready','settled'); showProp(p); } return; }
   if (!p && !homeEl.hidden){
     const id = pendingHomeTarget; pendingHomeTarget = null; if (!id) return;
@@ -1325,10 +1382,10 @@ function route(first){
   }
   curtain(() => { if (p){ if (!homeEl.hidden) homeScroll = scrollY; showProp(p); } else showHomeView(); });
 }
-addEventListener('hashchange', () => route());
-addEventListener('popstate', () => { if (!location.hash && homeEl.hidden) route(); });
+addEventListener('hashchange', () => { if (PATHMODE){ const s = location.hash.slice(1); if (PAGE[s]){ history.replaceState(null, '', BASE + s + '/'); route(); } } else route(); });
+addEventListener('popstate', () => { if (PATHMODE) route(); else if (!location.hash && homeEl.hidden) route(); });
 function showHomeView(){
-  propEl.hidden = true; propEl.innerHTML = ''; homeEl.hidden = false; document.title = 'Presidential Group';
+  propEl.hidden = true; propEl.innerHTML = ''; homeEl.hidden = false; setMeta(''); warmSoon();
   document.body.classList.add('opened','ready','settled');
   collectScenes(); resize();
   const id = pendingHomeTarget; pendingHomeTarget = null;
@@ -1350,11 +1407,11 @@ function renderProp(p){
   const ph = p.photos, i = PROPS.indexOf(p), next = PROPS[(i+1) % PROPS.length], T = islandTerrainMeta(p);
   return `
   <section class="p-hero" data-scene="phero"><div class="pinwrap">
-    <div class="ph-wrap"><img class="cover" src="${A.IMG[p.hero]}" alt="${p.full}" data-file="${p.hero}"></div>
+    <div class="ph-wrap"><img class="cover" ${rs(A.IMG[p.hero])} fetchpriority="high" alt="${p.full}" data-file="${p.hero}"></div>
     <div class="shade"></div>
     <div class="p-title"><a class="p-score" href="${p.booking}" target="_blank" rel="noopener" aria-label="Βαθμολογία ${p.score} στα 10 στο Booking.com"><b>${p.score}</b><span>Booking.com<small>${scoreWord(p.score)} · /10</small></span></a><span class="lbl">${p.loc}</span><h1 class="d">${p.t1}<br>${p.t2}</h1><span class="sc">Presidential</span></div>
     <a class="p-back" href="#map">← Πίσω στον χάρτη</a>
-    <nav class="p-switch" aria-label="Άλλες κατοικίες">${PROPS.map(q => `<a href="#${q.slug}" ${q===p?'aria-current="page"':''}><i>${q.n}</i>${q.name}</a>`).join('')}</nav>
+    <nav class="p-switch" aria-label="Άλλες κατοικίες">${PROPS.map(q => `<a href="${propHref(q.slug)}" ${q===p?'aria-current="page"':''}><i>${q.n}</i>${q.name}</a>`).join('')}</nav>
     <a class="circ" href="#book" style="color:#fff">${CIRC}Κάνε<br>κράτηση</a>
   </div></section>
 
@@ -1366,7 +1423,7 @@ function renderProp(p){
 
   <section class="p-gal" data-scene="pgal"><div class="pinwrap">
     <div class="pg-head"><span class="lbl">Φωτογραφίες · ${ph.length}</span><h2 class="d">Μέσα στην<br>κατοικία</h2></div>
-    <div class="pg-track">${ph.map((f,k) => `<figure class="pg-f s${k%3}"><img src="${A.IMG[f]}" alt="${roomOf(f)}, ${p.full}" data-file="${f}" decoding="async"><figcaption><span>${String(k+1).padStart(2,'0')}</span>${roomOf(f)}</figcaption></figure>`).join('')}</div>
+    <div class="pg-track">${ph.map((f,k) => `<figure class="pg-f s${k%3}"><img ${rs(A.IMG[f], RS_HALF)} alt="${roomOf(f)}, ${p.full}" data-file="${f}" decoding="async"><figcaption><span>${String(k+1).padStart(2,'0')}</span>${roomOf(f)}</figcaption></figure>`).join('')}</div>
     <div class="prog pg-prog"><span class="pg-idx">01</span><span class="bar"><i class="pg-bar"></i></span><span>${String(ph.length).padStart(2,'0')}</span></div>
   </div></section>
 
@@ -1376,7 +1433,7 @@ function renderProp(p){
     ${expRows(p)}
   </section>
   <section class="night p-feat" data-scene="pfeat"><div class="pinwrap">
-    <img class="cover" src="${A.IMG[ph[p.featImg]]}" alt="" data-file="${ph[p.featImg]}">
+    <img class="cover" ${rs(A.IMG[ph[p.featImg]])} alt="" data-file="${ph[p.featImg]}">
     <div class="amen"><span class="vbar"><i></i></span><ul><li>Παροχές</li>${p.feats.map(f => `<li>${f}</li>`).join('')}</ul></div>
     <div class="q d"><span class="lbl">${p.full}</span>${p.quote}</div>
   </div></section>
@@ -1395,16 +1452,16 @@ function renderProp(p){
   </section>
 
   <section class="grow" id="book" data-scene="grow"><div class="pinwrap">
-    <div class="frame"><img src="${A.IMG[ph[p.bookImg]]}" alt="" data-file="${ph[p.bookImg]}"></div>
+    <div class="frame"><img ${rs(A.IMG[ph[p.bookImg]])} alt="" data-file="${ph[p.bookImg]}"></div>
     <div class="huge d">Book<br>your stay<span class="sub">${p.full}</span></div>
     <div class="after"><p class="d">Κλείσε απευθείας μαζί μας ή μέσω Booking.com</p><span class="lbl">Booking.com ${p.score}/10 · Τηλ. 690 948 4988 · 693 469 8929</span>
       <div class="ba"><a class="pill solid" href="${p.booking}" target="_blank" rel="noopener">Κράτηση στο Booking.com</a><button class="pill light" data-copy="+30 690 948 4988">Αντιγραφή τηλεφώνου</button></div></div>
   </div></section>
 
-  <a class="p-next" href="#${next.slug}">
+  <a class="p-next" href="${propHref(next.slug)}">
     <span class="lbl">Επόμενη κατοικία · 0${next.n}</span>
     <span class="d">${next.full}</span>
-    <span class="pn-img"><img src="${A.IMG[next.hero]}" alt=""></span>
+    <span class="pn-img"><img ${rs(A.IMG[next.hero])} alt=""></span>
     <span class="pn-arrow">→</span>
   </a>`;
 }
@@ -1430,8 +1487,8 @@ function expRows(p){
     const f = p.rich.find(x => catOf(x) === cat && !used.has(x)) || p.rich.find(x => !used.has(x)); used.add(f);
     const g = p.rich.find(x => catOf(x) === cat && !used.has(x)); if (g) used.add(g);
     return `<article class="pe-row ${i%2 ? 'rev' : ''}">
-      <figure class="pe-main"><img src="${A.IMG[f]}" alt="${roomOf(f)}, ${p.full}" data-file="${f}" loading="lazy"></figure>
-      ${g ? `<figure class="pe-small"><img src="${A.IMG[g]}" alt="${roomOf(g)}, ${p.full}" data-file="${g}" loading="lazy"></figure>` : ''}
+      <figure class="pe-main"><img ${rs(A.IMG[f], RS_HALF)} alt="${roomOf(f)}, ${p.full}" data-file="${f}" loading="lazy"></figure>
+      ${g ? `<figure class="pe-small"><img ${rs(A.IMG[g], RS_HALF)} alt="${roomOf(g)}, ${p.full}" data-file="${g}" loading="lazy"></figure>` : ''}
       <div class="pe-copy"><span class="pe-n">0${i+1}</span><h3 class="d">${title}</h3><p>${text}</p></div>
     </article>`; }).join('');
 }
@@ -1445,7 +1502,7 @@ document.body.appendChild(LB);
 let lbList = [], lbI = 0, lbP = null;
 function lbShow(i){
   lbI = (i + lbList.length) % lbList.length; const f = lbList[lbI], img = LB.querySelector('.lb-fig img');
-  img.classList.remove('in'); img.src = A.IMG[f]; img.alt = roomOf(f) + ', ' + lbP.full; requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('in')));
+  img.classList.remove('in'); setRs(img, A.IMG[f]); img.alt = roomOf(f) + ', ' + lbP.full; requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('in')));
   LB.querySelector('.lb-cap').textContent = roomOf(f) + ' · ' + lbP.full;
   LB.querySelector('.lb-idx').textContent = String(lbI+1).padStart(2,'0') + ' / ' + String(lbList.length).padStart(2,'0');
   LB.querySelectorAll('.lb-strip button').forEach((b,j) => b.classList.toggle('on', j === lbI));
@@ -1453,7 +1510,7 @@ function lbShow(i){
 }
 function lbOpen(p, list, i){
   lbP = p; lbList = list;
-  LB.querySelector('.lb-strip').innerHTML = list.map((f,j) => `<button aria-label="Φωτογραφία ${j+1}"><img src="${A.IMG[f]}" alt="" loading="lazy"></button>`).join('');
+  LB.querySelector('.lb-strip').innerHTML = list.map((f,j) => `<button aria-label="Φωτογραφία ${j+1}"><img ${rs(A.IMG[f], RS_THUMB)} alt="" loading="lazy"></button>`).join('');
   LB.querySelectorAll('.lb-strip button').forEach((b,j) => b.onclick = () => lbShow(j));
   LB.hidden = false; document.body.classList.add('locked'); if (lenis) lenis.stop(); lbShow(i); LB.querySelector('.lb-x').focus();
 }
@@ -1472,8 +1529,8 @@ function wireRooms(p){
 }
 let PF = [];
 function showProp(p){
-  homeEl.hidden = true; propEl.hidden = false; propEl.innerHTML = renderProp(p);
-  document.title = p.full + ' · Presidential Group';
+  homeEl.hidden = true; propEl.hidden = false; propEl.innerHTML = renderProp(p); warmSoon();
+  setMeta(p.slug);
   const f = document.getElementById('pfill'); f.innerHTML = f.textContent.split(' ').map(w => `<span>${w}</span>`).join(' '); PF = [...f.querySelectorAll('span')];
   propEl.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copyText(b, b.dataset.copy));
   wireRooms(p);
@@ -1544,7 +1601,7 @@ let hi = 0, animBusy = false;
 const shot = document.getElementById('shot'), homeName = document.getElementById('homeName');
 function showHome(i, dir=1){
   hi = (i + PROPS.length) % PROPS.length; const p = PROPS[hi];
-  const img = document.createElement('img'); img.src = A.IMG[p.photos[0]]; img.alt = p.full; img.dataset.file = p.photos[0]; img.className = 'enter';
+  const img = document.createElement('img'); setRs(img, A.IMG[p.photos[0]]); img.alt = p.full; img.dataset.file = p.photos[0]; img.className = 'enter';
   shot.appendChild(img); requestAnimationFrame(() => requestAnimationFrame(() => img.className = 'cur'));
   setTimeout(() => { [...shot.querySelectorAll('img')].slice(0,-1).forEach(x => x.remove()); }, 1200);
   document.getElementById('facts').innerHTML = p.facts.map(([a,b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
@@ -1573,7 +1630,7 @@ document.getElementById('iTot').textContent = '0' + INTER.length;
 function showInter(i){
   ii = (i + INTER.length) % INTER.length; const f = INTER[ii], [prop, file] = f.split('/');
   const room = Object.keys(ROOM).find(k => file.includes('-'+k+'-'));
-  const img = document.createElement('img'); img.src = A.IMG[f]; img.alt = (ROOM[room]||'') + ', ' + PNAME[prop]; img.dataset.file = f; img.className = 'enter';
+  const img = document.createElement('img'); setRs(img, A.IMG[f]); img.alt = (ROOM[room]||'') + ', ' + PNAME[prop]; img.dataset.file = f; img.className = 'enter';
   iframe.appendChild(img); requestAnimationFrame(() => requestAnimationFrame(() => img.className = 'cur'));
   setTimeout(() => [...iframe.querySelectorAll('img')].slice(0,-1).forEach(x => x.remove()), 1200);
   document.getElementById('interCap').textContent = (ROOM[room] || '') + ' · ' + PNAME[prop];
@@ -1602,7 +1659,7 @@ if (matchMedia('(pointer:fine)').matches) (function cl(){
 /* ---------- copy phone ---------- */
 document.getElementById('copyTel').onclick = e => copyText(e.currentTarget, document.getElementById('tel').textContent);
 document.getElementById('fBook').innerHTML = PROPS.map(p => `<a class="pill" href="${p.booking}" target="_blank" rel="noopener">${p.name}</a>`).join('');
-document.getElementById('fArches').innerHTML = PROPS.map(p => `<a href="#${p.slug}"><span class="fa-img"><img src="${A.IMG[p.hero]}" alt="" loading="lazy"></span><b>${p.name}</b><small>${p.town} · ${p.islandName}</small></a>`).join('');
+document.getElementById('fArches').innerHTML = PROPS.map(p => `<a href="${propHref(p.slug)}"><span class="fa-img"><img ${rs(A.IMG[p.hero], RS_HALF)} alt="" loading="lazy"></span><b>${p.name}</b><small>${p.town} · ${p.islandName}</small></a>`).join('');
 
 /* ---------- scroll scenes ---------- */
 const amList = [...document.querySelectorAll('#amList li')].slice(1), amBar = document.getElementById('amBar');
@@ -1738,7 +1795,7 @@ function loop(now){
 let mapStarted = false;
 const startMap = () => { if (mapStarted) return; mapStarted = true; initMap().then(() => { resize(); dirty = true; }).catch(e => console.error(e)); };
 addEventListener('scroll', startMap, { once:true, passive:true });
-setTimeout(() => (window.requestIdleCallback || setTimeout)(startMap, { timeout:1500 }), PAGE[location.hash.slice(1)] ? 1200 : 4200);
+setTimeout(() => (window.requestIdleCallback || setTimeout)(startMap, { timeout:1500 }), PAGE[curSlug()] ? 1200 : 4200);
 resize(); requestAnimationFrame(loop);
 route(true);
 </script>

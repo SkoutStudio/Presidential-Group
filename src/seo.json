@@ -1,0 +1,102 @@
+{
+  "brand": "Presidential Group",
+  "phone": "+30 690 948 4988",
+  "phones": [
+    "+30 690 948 4988",
+    "+30 693 469 8929"
+  ],
+  "home": {
+    "title": "Presidential Group · Βίλες & διαμερίσματα σε Λήμνο και Λέσβο",
+    "description": "Τέσσερα καταλύματα στο Βόρειο Αιγαίο: πέτρινες βίλες με ιδιωτική πισίνα στο Πλατύ Λήμνου, ξενοδοχείο στη Μύρινα, βίλα και διαμερίσματα δίπλα στη θάλασσα στη Λέσβο.",
+    "image": "presidential-lemnos-villas/presidential-lemnos-villas-pool-15.jpg"
+  },
+  "pages": {
+    "lemnos-residences": {
+      "id": "presidential-lemnos-villas",
+      "name": "Presidential Lemnos Residences",
+      "type": "LodgingBusiness",
+      "title": "Presidential Lemnos Residences · Βίλες με πισίνα στο Πλατύ Λήμνου",
+      "description": "Πέτρινες βίλες με ιδιωτική πισίνα και θέα στο ηλιοβασίλεμα, πάνω από την παραλία του Πλατέος, 3 χλμ. από τη Μύρινα. Κράτηση απευθείας ή μέσω Booking.com.",
+      "street": "Σταύρι",
+      "locality": "Πλατύ",
+      "region": "Λήμνος",
+      "postal": "81400",
+      "lat": 39.861615,
+      "lon": 25.077878,
+      "booking": "https://www.booking.com/hotel/gr/presidential-lemnos-villas.html",
+      "amenities": [
+        "Ιδιωτική πισίνα",
+        "Θέα στη θάλασσα",
+        "Θέα στο ηλιοβασίλεμα",
+        "Πλήρως εξοπλισμένη κουζίνα",
+        "Δωρεάν ιδιωτικό πάρκινγκ"
+      ]
+    },
+    "sotiris-hotel": {
+      "id": "sotiris-hotel",
+      "name": "Sotiris Hotel Apartments",
+      "type": "Hotel",
+      "title": "Sotiris Hotel Apartments · Ξενοδοχείο στη Μύρινα Λήμνου",
+      "description": "Στούντιο και σουίτες σε κήπο με φοίνικες, 150 μ. από την παραλία Ρηχά Νερά και λίγα βήματα από το κέντρο της Μύρινας, με θέα στο κάστρο.",
+      "street": "Λύσης Κύπρου 3",
+      "locality": "Μύρινα",
+      "region": "Λήμνος",
+      "postal": "81400",
+      "telephone": "+30 22540 25416",
+      "lat": 39.88555,
+      "lon": 25.06505,
+      "booking": "https://www.booking.com/hotel/gr/sotiris-limnos.html",
+      "amenities": [
+        "Κήπος",
+        "Ρεσεψιόν",
+        "Μπαλκόνι σε κάθε δωμάτιο",
+        "Κουζινάκι",
+        "Κλιματισμός",
+        "Δωρεάν πάρκινγκ",
+        "Wi-Fi"
+      ]
+    },
+    "beach-villa": {
+      "id": "presidential-beach-villa",
+      "name": "Presidential Beach Villa",
+      "type": "LodgingBusiness",
+      "title": "Presidential Beach Villa · Βίλα με πισίνα δίπλα στη θάλασσα, Λέσβος",
+      "description": "Βίλα με infinity πισίνα, γυμναστήριο και game room, πάνω στην ακτή του Κόλπου της Γέρας, κοντά στη Μυτιλήνη. Κράτηση απευθείας ή μέσω Booking.com.",
+      "street": "Πυργί",
+      "locality": "Μυτιλήνη",
+      "region": "Λέσβος",
+      "postal": "81100",
+      "lat": 39.089136,
+      "lon": 26.520299,
+      "booking": "https://www.booking.com/hotel/gr/presidential-beach-villa.html",
+      "amenities": [
+        "Infinity πισίνα",
+        "Πρόσβαση στη θάλασσα",
+        "Γυμναστήριο",
+        "Game room"
+      ]
+    },
+    "sea-view": {
+      "id": "presidential-sea-view",
+      "name": "Presidential Sea View",
+      "type": "LodgingBusiness",
+      "title": "Presidential Sea View · Διαμερίσματα με θέα θάλασσα, Μυτιλήνη",
+      "description": "Φωτεινά διαμερίσματα με τζαμαρίες και θέα στον Κόλπο της Γέρας, μέσα στους ελαιώνες, λίγα λεπτά από τη Μυτιλήνη και το αεροδρόμιο.",
+      "street": "Αγία Μελάνη",
+      "locality": "Μυτιλήνη",
+      "region": "Λέσβος",
+      "postal": "81100",
+      "lat": 39.080262,
+      "lon": 26.532428,
+      "booking": "https://www.booking.com/hotel/gr/presidential-sea-view.html",
+      "amenities": [
+        "Θέα στη θάλασσα",
+        "Πλήρως εξοπλισμένη κουζίνα",
+        "Κλιματισμός",
+        "Μπαλκόνι",
+        "Δωρεάν ιδιωτικό πάρκινγκ",
+        "Wi-Fi"
+      ]
+    }
+  }
+}

@@ -3,18 +3,22 @@
 Ιστοσελίδα για το Presidential Group: τέσσερα καταλύματα σε Λήμνο και Λέσβο.
 
 - **Αρχική:** intro με αψίδα, 3D διαδραστικός χάρτης των δύο νησιών, ενότητες σε στυλ scroll-story.
-- **Σελίδες καταλυμάτων:** `#lemnos-residences`, `#sotiris-hotel`, `#beach-villa`, `#sea-view`.
+- **Σελίδες καταλυμάτων:** `/lemnos-residences/`, `/sotiris-hotel/`, `/beach-villa/`, `/sea-view/` (οι παλιοί σύνδεσμοι `#beach-villa` κ.λπ. ανοίγουν τη σωστή σελίδα).
 
 ## Δομή
 
 | Αρχείο | Περιεχόμενο |
 |---|---|
-| `index.html` | Η έτοιμη σελίδα (παράγεται από το `build.py`). |
-| `photos/` | Οι φωτογραφίες, με τα ίδια ονόματα όπως στο iCloud. |
+| `index.html`, `<κατάλυμα>/index.html` | Οι έτοιμες σελίδες (παράγονται από το `build.py`). |
+| `sitemap.xml`, `robots.txt`, `404.html` | Για τις μηχανές αναζήτησης (παράγονται από το `build.py`). |
+| `assets/` | Υφές του χάρτη, εικονίδια και εικόνες κοινοποίησης (παράγονται από το `build.py`). |
+| `photos/` | Οι φωτογραφίες, με τα ίδια ονόματα όπως στο iCloud. Δίπλα σε κάθε JPEG υπάρχουν `-800.webp` (κινητά) και `-1600.webp` (υπολογιστές). |
 | `src/template.html` | Ο κώδικας της σελίδας (HTML, CSS, JavaScript). |
 | `src/assets.json` | Ποια φωτογραφία μπαίνει σε κάθε ενότητα και σε κάθε κατάλυμα. |
 | `src/islands.json` | Οι ακτογραμμές της Λήμνου και της Λέσβου. |
 | `src/map-textures.json` | Υφές, ανάγλυφο και σύννεφα του χάρτη (δημιουργημένα με Higgsfield). |
+| `src/seo.json` | Τίτλοι, περιγραφές και στοιχεία (διεύθυνση, συντεταγμένες, παροχές) για Google και social. |
+| `src/prerender/` | Το περιεχόμενο κάθε σελίδας καταλύματος ως έτοιμο HTML, για τις μηχανές αναζήτησης. |
 
 ## Αλλαγές
 
@@ -23,6 +27,14 @@
 ```bash
 python3 build.py
 ```
+
+Για το demo (δεν εμφανίζεται στη Google):
+
+```bash
+python3 build.py --site https://skoutstudio.github.io/Presidential-Group-Demo/ --noindex --out ../presidential-group-demo
+```
+
+Όταν αποκτηθεί δικό του domain, αλλάζει μόνο το `DEFAULT_SITE` στο `build.py`.
 
 ## Τοπική προβολή
 
