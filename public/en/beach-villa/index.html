@@ -695,6 +695,8 @@ footer .copy-btn{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;fo
 .f-bot .sc{font-size:26px;letter-spacing:0;text-transform:none;color:var(--gold-soft);font-weight:400}
 .f-bot button{color:var(--white);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
 .f-bot button:hover{color:var(--gold-soft)}
+.f-bot a.credit{margin-left:16px;color:var(--gold-soft);text-decoration:none;border-bottom:1px solid rgba(231,211,164,.35);white-space:nowrap}
+.f-bot a.credit:hover{color:var(--white)}
 .f-bot a.lang-sw{color:var(--white);text-decoration:none;border-bottom:1px solid rgba(251,248,242,.35)}
 .topnav .small a.lang-sw{border:1px solid currentColor;border-radius:999px;padding:5px 9px;letter-spacing:.2em;align-self:flex-end}
 
@@ -1077,7 +1079,7 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
     <div class="pl-copy"><span class="lbl">Location</span><h2 class="d" data-rise>Mytilene,<br>Lesvos</h2><p>On the eastern shore of the Gulf of Gera near Mytilene, in an olive grove that runs down to the water, looking across the gulf to the mountains opposite.</p>
       <div class="sect">Distances from Mytilene</div>
       <ul class="pl-dist"><li><span>Airport</span><i></i><b>11 km</b></li><li><span>St Raphael Monastery</span><i></i><b>15 km</b></li><li><span>Mantamados</span><i></i><b>36 km</b></li><li><span>Kalloni</span><i></i><b>40 km</b></li><li><span>Plomari</span><i></i><b>45 km</b></li><li><span>Molyvos</span><i></i><b>62 km</b></li></ul>
-      <a class="pill" href="https://www.google.com/maps/search/?api=1&query=39.089136,26.520299" target="_blank" rel="noopener">Directions in Google Maps</a> <a class="pill" href="#map">See the 3D map</a> <a class="pill" href="/lesvos/">Travel guide: Lesvos</a></div>
+      <a class="pill" href="https://www.google.com/maps/search/?api=1&query=39.089136,26.520299" target="_blank" rel="noopener">Directions in Google Maps</a> <a class="pill" href="#map">See the 3D map</a></div>
   </section>
 
   <section class="grow" id="book" data-scene="grow"><div class="pinwrap">
@@ -1106,14 +1108,14 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
       <nav class="f-arches" aria-label="The residences" id="fArches"></nav>
     </div>
     <div class="f-cols">
-      <div><h4>Lemnos</h4><p><b>Sotiris Hotel Apartments</b><br>Lysis Kyprou 3, Myrina</p><p><b>Presidential Lemnos Residences</b><br>Platy, Lemnos</p><p><a class="f-guide" href="/lemnos/">Lemnos travel guide (in Greek) →</a></p></div>
-      <div><h4>Lesvos</h4><p><b>Presidential Beach Villa</b><br>Mytilene</p><p><b>Presidential Sea View</b><br>Mytilene</p><p><a class="f-guide" href="/lesvos/">Lesvos travel guide (in Greek) →</a></p></div>
+      <div><h4>Lemnos</h4><p><b>Sotiris Hotel Apartments</b><br>Lysis Kyprou 3, Myrina</p><p><b>Presidential Lemnos Residences</b><br>Platy, Lemnos</p></div>
+      <div><h4>Lesvos</h4><p><b>Presidential Beach Villa</b><br>Mytilene</p><p><b>Presidential Sea View</b><br>Mytilene</p></div>
       <div><h4>Explore</h4><p><a href="#top">Home</a><br><a href="#map">The island map</a><br><a href="#residences">The residences</a><br><a href="#concept">The idea</a></p></div>
       <div><h4>Contact hours</h4><p>Every day<br>09:00 – 22:00</p><p class="f-note">Reply the same day</p></div>
     </div>
   </div>
   <div class="f-word" aria-hidden="true"><span class="d">Presidential</span><span class="sc">Group</span></div>
-  <div class="f-bot"><span>© 2026 Presidential Group · Lemnos · Lesvos</span><span class="sc">Where time slows down</span><a class="lang-sw" href="/beach-villa/" hreflang="el" lang="el">Ελληνικά</a><button id="toTop">↑ Top</button></div>
+  <div class="f-bot"><span>© 2026 Presidential Group · Lemnos · Lesvos<a class="credit" href="https://skoutstudio.gr/" target="_blank" rel="noopener">Design by SkoutStudio</a></span><span class="sc">Where time slows down</span><a class="lang-sw" href="/beach-villa/" hreflang="el" lang="el">Ελληνικά</a><button id="toTop">↑ Top</button></div>
 </footer>
 
 
@@ -1560,7 +1562,7 @@ function renderProp(p){
     <div class="pl-copy"><span class="lbl">Location</span><h2 class="d" data-rise>${p.town},<br>${p.islandName}</h2><p>${p.locText}</p>
       <div class="sect">Distances from ${p.from}</div>
       <ul class="pl-dist">${p.dist.map(([a,b]) => `<li><span>${a}</span><i></i><b>${b}</b></li>`).join('')}</ul>
-      <a class="pill" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Directions in Google Maps</a> <a class="pill" href="#map">See the 3D map</a> <a class="pill" href="/${p.island}/">Travel guide: ${p.island==='lemnos'?'Lemnos':'Lesvos'}</a></div>
+      <a class="pill" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Directions in Google Maps</a> <a class="pill" href="#map">See the 3D map</a></div>
   </section>
 
   <section class="grow" id="book" data-scene="grow"><div class="pinwrap">
