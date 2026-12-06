@@ -60,3 +60,13 @@ python3 -m http.server 8000
 ## Ταξιδιωτικοί οδηγοί
 
 Οι σελίδες `/lemnos/` και `/lesvos/` χτίζονται από το `src/guides.json` (κείμενα, παραλίες, αξιοθέατα, πού να μείνετε). Αλλάξτε το αρχείο και τρέξτε `python3 build.py`.
+
+## Δημοσίευση (Cloudflare Pages)
+
+Το site σερβίρεται από το branch `site`, που περιέχει μόνο τα έτοιμα αρχεία (όχι τον κώδικα). Για να το ενημερώσετε:
+
+```bash
+./deploy.sh https://presidential-group.pages.dev/
+```
+
+Όταν μπει το δικό σας domain, βάλτε αυτό στη θέση της διεύθυνσης (π.χ. `./deploy.sh https://presidentialgroup.gr/`).
