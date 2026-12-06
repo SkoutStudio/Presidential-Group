@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the public site into the `site` branch, which Cloudflare Pages serves.
+# Builds the public site into the `site` branch, which Cloudflare (Workers static assets) serves:
+# the pages go to public/ and wrangler.jsonc tells `npx wrangler deploy` to serve that folder.
 # The source files (src/, build.py, ...) never go to that branch.
 #   ./deploy.sh https://presidential-group.pages.dev/      (or the real domain, ending in /)
 set -euo pipefail
@@ -13,7 +14,18 @@ else
   git worktree add -q --orphan -b site "$OUT"
 fi
 find "$OUT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-python3 build.py --site "$SITE" --out "$OUT"
+python3 build.py --site "$SITE" --out "$OUT/public"
+cat > "$OUT/wrangler.jsonc" <<'JSON'
+{
+  "name": "presidential-group",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
+JSON
 git -C "$OUT" add -A
 git -C "$OUT" commit -q -m "Publish site for $SITE" || echo "nothing changed"
 git -C "$OUT" push -q origin site

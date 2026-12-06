@@ -63,7 +63,7 @@ python3 -m http.server 8000
 
 ## Δημοσίευση (Cloudflare Pages)
 
-Το site σερβίρεται από το branch `site`, που περιέχει μόνο τα έτοιμα αρχεία (όχι τον κώδικα). Για να το ενημερώσετε:
+Το site σερβίρεται από την Cloudflare (Worker `presidential-group`, static assets) από το branch `site`, που περιέχει μόνο τα έτοιμα αρχεία στο `public/` και το `wrangler.jsonc` (όχι τον κώδικα). Για να το ενημερώσετε:
 
 ```bash
 ./deploy.sh https://presidential-group.pages.dev/
