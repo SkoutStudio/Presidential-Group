@@ -1367,6 +1367,7 @@ function updateRig(now){
   camera.position.set(rig.target.x + d*Math.cos(pitch)*Math.sin(yaw), d*Math.sin(pitch), rig.target.z + d*Math.cos(pitch)*Math.cos(yaw)); camera.lookAt(rig.target);
 }
 addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;   // touch scrolling must not tilt the map
   par.x += ((e.clientX/innerWidth-.5) - par.x)*.08; par.y += ((e.clientY/innerHeight-.5) - par.y)*.08;
   if (dragging){ drag.x = clamp(dragging.x + (e.clientX-dragging.cx)*.15, -40, 40); drag.y = clamp(dragging.y + (e.clientY-dragging.cy)*.08, -14, 14); }
 });
@@ -1402,7 +1403,7 @@ function hl(p, on){ p.hl = on; p.el && p.el.classList.toggle('hl', on); const c 
 let v3 = null;
 function placeOverlay(){
   v3 = v3 || new THREE.Vector3();
-  const w = innerWidth, h = innerHeight, mob = w < 760, S = pos => { v3.copy(pos).project(camera); return [(v3.x*.5+.5)*w, (-v3.y*.5+.5)*h, v3.z]; };
+  const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, mob = innerWidth < 760, S = pos => { v3.copy(pos).project(camera); return [(v3.x*.5+.5)*w, (-v3.y*.5+.5)*h, v3.z]; };
   for (const k in labels){ const [x,y] = S(mob && LABEL_POS[k+'_m'] ? LABEL_POS[k+'_m'] : LABEL_POS[k]); labels[k].style.left = x+'px'; labels[k].style.top = y+'px'; labels[k].style.opacity = 1; }
   // ground points, default heads straight above
   const pts = PROPS.map(p => { const [gx,gy,gz] = S(p.pos); return { p, gx, gy, hx:gx, hy:gy - (mob ? 74 : 74), vis: gz < 1 && gx > -10 && gx < w + 10 && gy > -10 && gy < h + 10 }; });
@@ -1904,7 +1905,7 @@ let dirty = true;
 addEventListener('scroll', () => { dirty = true; }, { passive:true });
 function resize(){
   heroWordFS = 0; hzTrack.__sw = 0; document.querySelectorAll('.pg-track').forEach(x => x.__sw = 0); dirty = true;
-  if (renderer){ renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.fov = innerWidth < 760 ? 55 : 38; camera.updateProjectionMatrix();
+  if (renderer){ const cw = canvas.clientWidth || innerWidth, ch = canvas.clientHeight || innerHeight; renderer.setSize(cw, ch, false); camera.aspect = cw/ch; camera.fov = innerWidth < 760 ? 55 : 38; camera.updateProjectionMatrix();
     fit = camera.aspect < 1 ? Math.min(1.75, .78/camera.aspect) : 1; scene.fog.near = 90*fit; scene.fog.far = 240*fit; }
   frame();
 }
