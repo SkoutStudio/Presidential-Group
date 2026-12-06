@@ -449,6 +449,7 @@ body.locked .map-head,.map-ui.zoom .map-head{opacity:0}
 .pg-head .lbl{color:var(--muted)}
 .pg-head h2{font-size:clamp(44px,5.4vw,86px);margin-top:14px}
 .pg-track{display:flex;align-items:flex-end;gap:3vw;padding-left:max(40vw,16px);padding-right:6vw;width:max-content;will-change:transform;margin-top:10vh}
+.pg-track{touch-action:pan-y}
 .pg-f{flex:none;margin:0}
 .pg-f img{object-fit:cover;max-width:none}
 .pg-f.s0 img{height:60vh;width:44vh}
@@ -1253,8 +1254,9 @@ async function initMap(){
   await Promise.all(['lemnos_tex','lesvos_tex','lemnos_a','lesvos_a','lemnos_ring','lesvos_ring','clouds'].map(async k => {
     const tex = await tl.loadAsync(HF[k]); if (/tex|clouds/.test(k)) tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; TX[k] = tex; }));
   renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.25 : 1.5)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const PHONE = innerWidth < 760;   // phones: fewer pixels and cheaper shadow filtering keep the map smooth
+  renderer.setPixelRatio(Math.min(devicePixelRatio, PHONE ? 1 : 1.5)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PHONE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b1f36); scene.fog = new THREE.Fog(0x0b1f36, 90, 240);
   camera = new THREE.PerspectiveCamera(38, 1, .1, 4000);
   scene.add(new THREE.HemisphereLight(0x9cc3e6, 0x0a1a2a, .55));
@@ -1360,7 +1362,7 @@ function buildOverlay(){
   for (const k in ISL){
     const b = document.createElement('button'); b.className = 'island-label'; b.dataset.isl = k;
     b.setAttribute('aria-label', (curView === k ? 'Back to the full map' : 'See up close:  ') + ISL[k][0]);
-    b.innerHTML = `<b>${ISL[k][0]}</b><em>${ISL[k][1]}</em><small>${ISL[k][2]}</small>`;
+    b.innerHTML = `<b>${ISL[k][0]}</b><em>${LANGP ? 'North Aegean' : ISL[k][1]}</em><small>${ISL[k][2]}</small>`;
     b.onclick = () => { const v = curView === k ? 'all' : k; setNav(v); goTo(v); };
     labels[k] = b;
   }
@@ -1822,6 +1824,48 @@ function placeChrome(){
 }
 const count = document.getElementById('count'), railbar = document.getElementById('railbar');
 collectScenes();
+// Photo gallery on property pages: the strip is driven by page scroll. A sideways swipe
+// (or a sideways trackpad gesture) moves the page to the scroll position that shows the
+// same strip offset, so the photos follow the finger and the progress bar stays in step.
+const pgK = p => ease(seg(p,.04,.96));
+function pgScrollTo(sec, k){
+  const len = sec.offsetHeight - innerHeight; if (len <= 0) return;
+  let lo = 0, hi = 1; k = clamp(k);
+  for (let i = 0; i < 22; i++){ const m = (lo + hi)/2; if (pgK(m) < k) lo = m; else hi = m; }
+  const y = sec.getBoundingClientRect().top + scrollY + lo*len;
+  if (lenis) lenis.scrollTo(y, { immediate:true, force:true }); else scrollTo(0, y);
+}
+function pgState(sec){
+  const tr = sec.querySelector('.pg-track'), max = Math.max(1, (tr.__sw || (tr.__sw = tr.scrollWidth)) - innerWidth);
+  const len = sec.offsetHeight - innerHeight, p = clamp(-sec.getBoundingClientRect().top / len);
+  return { max, k: pgK(p) };
+}
+let pgT = null;
+addEventListener('touchstart', e => {
+  const tr = e.target.closest && e.target.closest('.pg-track'); if (!tr || e.touches.length > 1){ pgT = null; return; }
+  const t0 = e.touches[0]; if (pgT && pgT.raf) cancelAnimationFrame(pgT.raf);
+  pgT = { sec: tr.closest('[data-scene="pgal"]'), x: t0.clientX, y: t0.clientY, mode: 0, lx: t0.clientX, lt: performance.now(), v: 0 };
+}, { passive:true });
+addEventListener('touchmove', e => {
+  if (!pgT) return; const t0 = e.touches[0], dx = t0.clientX - pgT.x, dy = t0.clientY - pgT.y;
+  if (!pgT.mode){ if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; pgT.mode = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (pgT.mode === 'x'){ const s = pgState(pgT.sec); pgT.max = s.max; pgT.k0 = s.k; pgT.x = t0.clientX; } }
+  if (pgT.mode !== 'x') return;
+  e.preventDefault();
+  const now = performance.now(); pgT.v = (t0.clientX - pgT.lx) / Math.max(1, now - pgT.lt); pgT.lx = t0.clientX; pgT.lt = now;
+  pgT.k = pgT.k0 - (t0.clientX - pgT.x) / pgT.max; pgScrollTo(pgT.sec, pgT.k);
+}, { passive:false });
+addEventListener('touchend', () => {
+  if (!pgT || pgT.mode !== 'x'){ pgT = null; return; }
+  const g = pgT; let v = g.v, last = performance.now();          // let a flick glide to a stop
+  const glide = now => { const dt = now - last; last = now; v *= Math.pow(.994, dt); if (Math.abs(v) < .02) { pgT = null; return; }
+    g.k = clamp(g.k - v*dt / g.max); pgScrollTo(g.sec, g.k); if (g.k <= 0 || g.k >= 1) { pgT = null; return; } g.raf = requestAnimationFrame(glide); };
+  g.raf = requestAnimationFrame(glide);
+}, { passive:true });
+addEventListener('wheel', e => {
+  const tr = e.target.closest && e.target.closest('.pg-track'); if (!tr || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+  e.preventDefault(); const sec = tr.closest('[data-scene="pgal"]'), s = pgState(sec); pgScrollTo(sec, s.k + e.deltaX / s.max);
+}, { passive:false });
 function frame(){
   const vh = innerHeight;
   placeChrome();
@@ -1851,7 +1895,7 @@ function loop(now){
   if (lenis) lenis.raf(now);
   if (dirty || coastReplay || (introEnd && !introShown)){ dirty = false; frame(); }
   const moving = tween || dragging || cloudIn < 1 || Math.abs(par.x - parLast.x) + Math.abs(par.y - parLast.y) > .0005;
-  if (renderer && rig.target && mapVisible && (moving || (++tick & 1))){
+  if (renderer && rig.target && mapVisible && (moving || ++tick % (innerWidth < 760 ? 3 : 2) === 0)){
     parLast.x = par.x; parLast.y = par.y;
     seaMat.uniforms.t.value = now/1000;
     PROPS.forEach((p,i) => { const s = (p.hl ? 2.2 : 1) + .25*Math.sin(now/500 + i); p.disk.scale.set(s,s,s); });
@@ -1864,7 +1908,7 @@ function loop(now){
 }
 let mapStarted = false;
 const startMap = () => { if (mapStarted) return; mapStarted = true; initMap().then(() => { resize(); dirty = true; }).catch(e => console.error(e)); };
-addEventListener('scroll', startMap, { once:true, passive:true });
+addEventListener('scroll', () => (window.requestIdleCallback || setTimeout)(startMap, { timeout:800 }), { once:true, passive:true });
 setTimeout(() => (window.requestIdleCallback || setTimeout)(startMap, { timeout:1500 }), PAGE[curSlug()] ? 1200 : 4200);
 resize(); requestAnimationFrame(loop);
 route(true);
