@@ -2,7 +2,7 @@
 # Builds the public site into the `site` branch, which Cloudflare (Workers static assets) serves:
 # the pages go to public/ and wrangler.jsonc tells `npx wrangler deploy` to serve that folder.
 # The source files (src/, build.py, ...) never go to that branch.
-#   ./deploy.sh https://presidential-group.pages.dev/      (or the real domain, ending in /)
+#   ./deploy.sh https://presidential-group.skoutioannis.workers.dev/      (or the real domain, ending in /)
 set -euo pipefail
 SITE="${1:?usage: ./deploy.sh https://your-domain/}"
 cd "$(dirname "$0")"

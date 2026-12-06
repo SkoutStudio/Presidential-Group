@@ -66,7 +66,7 @@ python3 -m http.server 8000
 Το site σερβίρεται από την Cloudflare (Worker `presidential-group`, static assets) από το branch `site`, που περιέχει μόνο τα έτοιμα αρχεία στο `public/` και το `wrangler.jsonc` (όχι τον κώδικα). Για να το ενημερώσετε:
 
 ```bash
-./deploy.sh https://presidential-group.pages.dev/
+./deploy.sh https://presidential-group.skoutioannis.workers.dev/
 ```
 
 Όταν μπει το δικό σας domain, βάλτε αυτό στη θέση της διεύθυνσης (π.χ. `./deploy.sh https://presidentialgroup.gr/`).
