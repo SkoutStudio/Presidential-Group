@@ -105,6 +105,7 @@ body.ready .chrome{opacity:1}
 body.opened .hero{clip-path:inset(0 0 0 0 round 0 0 0 0)}
 .hero .ph{position:absolute;inset:-4%;background-size:cover;background-position:62% 50%;transform:scale(var(--z,1.08));transition:opacity 1.2s ease}
 .hero .ph.ph-night{opacity:0}
+.hero .ph.port{background-position:50% 50%}
 .hero.is-night .ph.ph-night{opacity:1}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,16,28,.5) 0%,rgba(6,16,28,0) 36%,rgba(6,16,28,0) 66%,rgba(6,16,28,.42) 100%)}
 .hero .title{position:absolute;left:0;right:0;top:calc(3vh + env(safe-area-inset-top,0px));text-align:center;transform:translateY(var(--ty,0));opacity:var(--to,1)}
@@ -672,10 +673,11 @@ footer .copy-btn{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;fo
 .f-sub{margin-top:14px;font-size:13px;color:var(--pale)}
 .f-sub .num{color:var(--white);font-variant-numeric:tabular-nums;user-select:all}
 .f-lead .pill{margin-top:30px}
-.f-arches{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.f-arches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.f-arches a,.f-top > *{min-width:0}
 .f-arches a{text-decoration:none;color:var(--white);display:flex;flex-direction:column;gap:12px}
 .fa-img{display:block;aspect-ratio:3/4.4;border-radius:999px 999px 0 0;overflow:hidden;border:1px solid rgba(231,211,164,.25)}
-.fa-img img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.fa-img img{width:100%;max-width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .f-arches a:hover .fa-img img{transform:scale(1.07)}
 .f-arches a:hover b{color:var(--gold-soft)}
 .f-arches b{font-family:var(--display);font-stretch:62.5%;font-weight:400;font-size:20px;text-transform:uppercase;line-height:1}
@@ -711,8 +713,8 @@ footer .copy-btn{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;fo
   .lb-fig{grid-column:1 / -1}
   .lb-nav{grid-row:3;margin-top:12px}.lb-nav.prev{grid-column:1}.lb-nav.next{grid-column:2}
   .lb-strip{grid-row:4}
-  .f-top{grid-template-columns:1fr}
-  .f-arches{grid-template-columns:repeat(2,1fr)}
+  .f-top{grid-template-columns:minmax(0,1fr)}
+  .f-arches{grid-template-columns:repeat(2,minmax(0,1fr))}
   .f-cols{grid-template-columns:1fr 1fr;gap:34px 20px}
   .f-word .sc{transform:none}
   .f-bot{flex-direction:column;align-items:flex-start}
@@ -1083,14 +1085,26 @@ function setMeta(slug){
 const curSlug = () => PATHMODE ? pathSlug() : location.hash.slice(1);
 const propHref = slug => PATHMODE ? BASE + slug + '/' : '#' + slug;
 const src = slot => A.IMG[A.SLOT[slot]];
-// Responsive photos: every photo has an 800px and a 1600px WebP next to the JPEG.
+// Responsive photos: every photo has 800px, 1600px and 2400px WebP files next to the JPEG.
 // Phones get the 800px file (screen density capped at 2x), laptops the 1600px one.
 const RS_FULL = '(max-width:760px) and (min-resolution:2.5dppx) 66vw, 100vw';
 const RS_HALF = '(max-width:760px) and (min-resolution:2.5dppx) 66vw, (max-width:760px) 100vw, 50vw';
 const RS_THUMB = '(max-width:760px) 40vw, 220px';
-const rsSet = p => { const b = p.replace(/\.jpg$/, ''); return `${b}-800.webp 800w, ${b}-1600.webp 1600w`; };
+const rsSet = p => { const b = p.replace(/\.jpg$/, ''); return `${b}-800.webp 800w, ${b}-1600.webp 1600w, ${b}-2400.webp 2400w`; };
+// The sizes above only know the box width. A landscape photo that fills a tall phone box
+// (object-fit:cover) is drawn much wider than the box, so once laid out each photo reports
+// the width it is really drawn at and the browser picks a file sharp enough for it.
+const fitSizes = new ResizeObserver(es => es.forEach(({ target:i }) => {
+  const r = i.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const ar = i.naturalWidth ? i.naturalWidth / i.naturalHeight : 1.5;
+  const need = Math.ceil(getComputedStyle(i).objectFit === 'cover' ? Math.max(r.width, r.height * ar) : r.width);
+  if (need > (+i.dataset.fit || 0) * 1.1) { i.dataset.fit = need; i.sizes = need + 'px'; }
+}));
+const watchFit = root => root.querySelectorAll && root.querySelectorAll('img[srcset]').forEach(i => { if (!i.dataset.fw){ i.dataset.fw = 1; fitSizes.observe(i); i.addEventListener('load', () => { fitSizes.unobserve(i); fitSizes.observe(i); }, { once:true }); } });
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1){ if (n.matches('img[srcset]')) watchFit(n.parentNode); else watchFit(n); } }))).observe(document.documentElement, { childList:true, subtree:true });
+addEventListener('DOMContentLoaded', () => watchFit(document));
 const rs = (p, s = RS_FULL) => `src="${p}" srcset="${rsSet(p)}" sizes="${s}"`;
-const setRs = (img, p, s = RS_FULL) => { img.sizes = s; img.srcset = rsSet(p); img.src = p; };
+const setRs = (img, p, s = RS_FULL) => { img.sizes = img.dataset.fit ? img.dataset.fit + 'px' : s; img.srcset = rsSet(p); img.src = p; };
 document.querySelectorAll('[data-img]').forEach(el => { el.decoding = 'async'; el.loading = 'lazy'; setRs(el, src(el.dataset.img)); el.dataset.file = A.SLOT[el.dataset.img]; });
 // A photo that fails (slow or dropped connection) is requested again, up to three times.
 addEventListener('error', e => {
@@ -1115,7 +1129,8 @@ function warmImages(){
 const warmSoon = () => { clearTimeout(warmT); warmT = setTimeout(() => (window.requestIdleCallback || setTimeout)(warmImages, { timeout:1500 }), 1200); };
 addEventListener('scroll', () => { if (!warmT || warmT === -1) return; clearTimeout(warmT); warmT = setTimeout(warmImages, 250); }, { passive:true });
 if (document.readyState === 'complete') warmSoon(); else addEventListener('load', warmSoon, { once:true });
-document.querySelectorAll('[data-bg]').forEach(el => { const f = src(el.dataset.bg).replace(/\.jpg$/, innerWidth * Math.min(devicePixelRatio || 1, 2) <= 900 ? '-800.webp' : '-1600.webp'); el.style.backgroundImage = `url(${f})`; el.dataset.file = A.SLOT[el.dataset.bg]; });
+document.querySelectorAll('[data-bg]').forEach(el => { const port = innerHeight > innerWidth * 1.1, need = innerWidth * Math.min(devicePixelRatio || 1, 2);
+  const f = src(el.dataset.bg).replace(/\.jpg$/, port ? '-p1800.webp' : need <= 1600 ? '-1600.webp' : '-2400.webp'); if (port) el.classList.add('port'); el.style.backgroundImage = `url(${f})`; el.dataset.file = A.SLOT[el.dataset.bg]; });
 
 const clamp = (v,a=0,b=1) => Math.min(b, Math.max(a, v));
 const seg = (p,a,b) => clamp((p-a)/(b-a));
@@ -1189,7 +1204,7 @@ document.getElementById('toTop').onclick = () => goTop(0);
 /* ---------- intro → hero ---------- */
 const startOpen = () => { document.body.classList.add('opened'); document.getElementById('lock').style.opacity = 0;
   setTimeout(() => document.body.classList.add('ready'), 1400); setTimeout(() => document.body.classList.add('settled'), 5200); };
-const heroReady = (() => { const i = new Image(); setRs(i, src('hero_day')); return i.decode ? i.decode().catch(() => {}) : Promise.resolve(); })();
+const heroReady = (() => { const i = new Image(), h = document.querySelector('[data-bg="hero_day"]'); i.src = h ? h.style.backgroundImage.slice(5, -2).replace(/\\"/g, '') : src('hero_day'); return i.decode ? i.decode().catch(() => {}) : Promise.resolve(); })();
 if (!PAGE[curSlug()])
   Promise.race([Promise.all([document.fonts ? document.fonts.ready : 0, heroReady]), new Promise(r => setTimeout(r, 4000))]).then(() => setTimeout(startOpen, 500));
 const hero = document.getElementById('hero');

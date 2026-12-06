@@ -112,7 +112,7 @@ def page(seo, cfg, site, base_path, noindex_site):
     wb = lambda f, w: base_path + "photos/" + f[:-4] + f"-{w}.webp"
 
     def img(f, sizes, alt, extra='loading="lazy" decoding="async"'):
-        return (f'<img src="{ph(f)}" srcset="{wb(f, 800)} 800w, {wb(f, 1600)} 1600w" sizes="{sizes}" '
+        return (f'<img src="{ph(f)}" srcset="{wb(f, 800)} 800w, {wb(f, 1600)} 1600w, {wb(f, 2400)} 2400w" sizes="{sizes}" '
                 f'alt="{esc(alt)}" {extra}>')
 
     gal_alt = {"pool": "Η infinity πισίνα με θέα στον κόλπο", "outdoor-dining": "Τραπεζαρία δίπλα στην πισίνα",
@@ -128,7 +128,7 @@ def page(seo, cfg, site, base_path, noindex_site):
         f'<button type="button" data-i="{i}" aria-label="Μεγέθυνση: {esc(alt_for(f))}">'
         f'{img(f, "(max-width:620px) 50vw, 25vw" if i not in (0, 5) else "(max-width:620px) 100vw, 50vw", alt_for(f))}</button>'
         for i, f in enumerate(cfg["gallery"]))
-    big = json.dumps([[wb(f, 1600), alt_for(f)] for f in cfg["gallery"]], ensure_ascii=False)
+    big = json.dumps([[wb(f, 2400), alt_for(f)] for f in cfg["gallery"]], ensure_ascii=False)
     feats = ["Infinity πισίνα με θέα", "Πρόσβαση στη θάλασσα", "Αιωνόβιος ελαιώνας", "Γυμναστήριο", "Game room",
              "Τραπεζαρία δίπλα στην πισίνα"]
     dist = [("Αεροδρόμιο Μυτιλήνης", "11 χλμ"), ("Μονή Αγίου Ραφαήλ", "15 χλμ"), ("Πλωμάρι", "45 χλμ"),
@@ -177,7 +177,7 @@ def page(seo, cfg, site, base_path, noindex_site):
 <link rel="apple-touch-icon" href="{base_path}assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wdth,wght@62.5,400;62.5,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="{wb(cfg['hero'], 1600)}" imagesrcset="{wb(cfg['hero'], 800)} 800w, {wb(cfg['hero'], 1600)} 1600w" imagesizes="100vw">
+<link rel="preload" as="image" href="{wb(cfg['hero'], 1600)}" imagesrcset="{wb(cfg['hero'], 800)} 800w, {wb(cfg['hero'], 1600)} 1600w, {wb(cfg['hero'], 2400)} 2400w" imagesizes="(orientation:portrait) 178vh, 100vw">
 {tracking}
 <style>{CSS}</style>
 </head>
@@ -256,6 +256,9 @@ def page(seo, cfg, site, base_path, noindex_site):
 <dialog id="lb"><img alt=""><div class="nav"><button type="button" data-d="-1">Προηγ.</button><button type="button" data-d="0">Κλείσιμο</button><button type="button" data-d="1">Επόμ.</button></div></dialog>
 
 <script>
+// photos that cover a tall box are drawn wider than the box: ask for a file sharp enough
+const fitSizes=new ResizeObserver(es=>es.forEach(({{target:i}})=>{{const r=i.getBoundingClientRect();if(!r.width||!r.height)return;const ar=i.naturalWidth?i.naturalWidth/i.naturalHeight:1.5;const need=Math.ceil(getComputedStyle(i).objectFit==='cover'?Math.max(r.width,r.height*ar):r.width);if(need>(+i.dataset.fit||0)*1.1){{i.dataset.fit=need;i.sizes=need+'px';}}}}));
+document.querySelectorAll('img[srcset]').forEach(i=>{{fitSizes.observe(i);i.addEventListener('load',()=>{{fitSizes.unobserve(i);fitSizes.observe(i);}},{{once:true}});}});
 const C = {js_cfg};
 // remember where the visitor came from (ad, post, link) for the whole visit
 const q = new URLSearchParams(location.search), keep = {{}};

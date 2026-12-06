@@ -6,7 +6,7 @@
 
 Output: index.html, one folder per residence (lemnos-residences/, sotiris-hotel/, beach-villa/,
 sea-view/), the same in English under en/ (text from src/i18n/), travel guides (lemnos/, lesvos/, from src/guides.json; off while GUIDES_ENABLED is False), the Beach Villa ad page (villa-gera/, from src/campaign.json, via campaign.py), 404.html, sitemap.xml, robots.txt, assets/ (map textures, icons, share images).
-Photos are read from photos/ (JPEG plus -800.webp and -1600.webp next to each).
+Photos are read from photos/ (JPEG plus -800, -1600 and -2400 WebP next to each; the 2400 files come from the full-size originals).
 """
 import argparse, base64, datetime, html, json, re, shutil
 from pathlib import Path
