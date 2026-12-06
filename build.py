@@ -5,13 +5,14 @@
                      --noindex --out ../presidential-group-demo
 
 Output: index.html, one folder per residence (lemnos-residences/, sotiris-hotel/, beach-villa/,
-sea-view/), the same in English under en/ (text from src/i18n/), travel guides (lemnos/, lesvos/, from src/guides.json), the Beach Villa ad page (villa-gera/, from src/campaign.json, via campaign.py), 404.html, sitemap.xml, robots.txt, assets/ (map textures, icons, share images).
+sea-view/), the same in English under en/ (text from src/i18n/), travel guides (lemnos/, lesvos/, from src/guides.json; off while GUIDES_ENABLED is False), the Beach Villa ad page (villa-gera/, from src/campaign.json, via campaign.py), 404.html, sitemap.xml, robots.txt, assets/ (map textures, icons, share images).
 Photos are read from photos/ (JPEG plus -800.webp and -1600.webp next to each).
 """
 import argparse, base64, datetime, html, json, re, shutil
 from pathlib import Path
 
 ROOT = Path(__file__).parent
+GUIDES_ENABLED = False   # travel guides (src/guides.json) are off for now; set True to publish lemnos/ and lesvos/ again
 SRC = ROOT / "src"
 DEFAULT_SITE = "https://skoutstudio.github.io/Presidential-Group/"
 
@@ -66,7 +67,8 @@ def icons_and_share_images(out, seo):
         for slug, p in seo["pages"].items()]
     camp = json.loads((SRC / "campaign.json").read_text(encoding="utf-8"))
     pages.append((camp["path"], camp["hero"]))
-    pages += [(k, g["hero"]) for k, g in json.loads((SRC / "guides.json").read_text(encoding="utf-8")).items()]
+    if GUIDES_ENABLED:
+        pages += [(k, g["hero"]) for k, g in json.loads((SRC / "guides.json").read_text(encoding="utf-8")).items()]
     for slug, img in pages:
         im = Image.open(ROOT / "photos" / img).convert("RGB")
         w, h = im.size
@@ -396,7 +398,12 @@ def main():
     for lang, s in (("el", seo), ("en", seo_en)):
         residence_pages(out / LANG_DIR[lang], lang, s, site, base_path, hf, args.noindex)
 
-    guides = json.loads((SRC / "guides.json").read_text(encoding="utf-8"))
+    guides = json.loads((SRC / "guides.json").read_text(encoding="utf-8")) if GUIDES_ENABLED else {}
+    for key in ("lemnos", "lesvos"):                        # drop guide pages left by earlier builds
+        if not guides and (out / key / "index.html").exists():
+            shutil.rmtree(out / key)
+        if not guides and (out / "assets" / "og" / f"{key}.jpg").exists():
+            (out / "assets" / "og" / f"{key}.jpg").unlink()
     assets = json.loads((SRC / "assets.json").read_text(encoding="utf-8"))
     for key in guides:
         (out / key).mkdir(exist_ok=True)

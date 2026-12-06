@@ -248,8 +248,8 @@ def page(seo, cfg, site, base_path, noindex_site):
 <p class="fine full">Δεν γίνεται χρέωση. Η κράτηση επιβεβαιώνεται μόνο αφού συμφωνήσουμε.</p>
 </form>
 </div>
-<footer><div class="in"><span>© Presidential Group · Λήμνος · Λέσβος</span>
-<span><a href="{base_path}beach-villa/">Η σελίδα της βίλας</a> · <a href="{base_path}lesvos/">Οδηγός Λέσβου</a> · <a href="{base_path}">Όλες οι κατοικίες</a></span></div></footer>
+<footer><div class="in"><span>© Presidential Group · Λήμνος · Λέσβος · <a href="https://skoutstudio.gr/" target="_blank" rel="noopener">Design by SkoutStudio</a></span>
+<span><a href="{base_path}beach-villa/">Η σελίδα της βίλας</a> · <a href="{base_path}">Όλες οι κατοικίες</a></span></div></footer>
 </section>
 
 <div class="sticky" id="sticky"><a class="btn" href="#book">Διαθεσιμότητα</a><a class="btn o" style="background:var(--navy)" href="tel:{tel}" data-ev="call">Κλήση</a></div>
