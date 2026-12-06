@@ -6,7 +6,7 @@ set -euo pipefail
 SITE="${1:?usage: ./deploy.sh https://your-domain/}"
 cd "$(dirname "$0")"
 OUT="$(mktemp -d)"
-git fetch -q origin site 2>/dev/null || true
+git fetch -q origin site:refs/remotes/origin/site 2>/dev/null || true
 if git show-ref -q --verify refs/remotes/origin/site; then
   git worktree add -q "$OUT" -B site origin/site
 else
