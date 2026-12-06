@@ -1810,7 +1810,7 @@ const SCENES = {
     el.querySelector('.ph-wrap').style.transform = `scale(${1 + k*.12}) translateY(${k*6}%)`;
     const ti = el.querySelector('.p-title'); ti.style.transform = `translateY(${-k*18}vh)`; ti.style.opacity = String(1 - seg(p,.25,.8)); },
   pintro(p){ const k = seg(p,.2,.6); PF.forEach((s,i) => s.classList.toggle('on', i/PF.length < k)); },
-  pgal(p, el){ const tr = el.querySelector('.pg-track'), max = (tr.__sw || (tr.__sw = tr.scrollWidth)) - innerWidth, k = ease(seg(p,.04,.96));
+  pgal(p, el){ const tr = el.querySelector('.pg-track'), max = (tr.__sw || (tr.__sw = tr.scrollWidth)) - innerWidth, k = pgA && pgA.sec === el ? pgA.k : ease(seg(p,.04,.96));   // while the visitor drives the strip, use the exact value, not the whole-pixel scroll
     el.querySelector('.pg-head').style.opacity = String(1 - seg(p,.06,.2));
     tr.style.transform = `translateX(${-k*Math.max(0,max)}px)`;
     const n = tr.children.length, idx = Math.min(n-1, Math.round(k*(n-1)));
@@ -1853,38 +1853,58 @@ function pgScrollTo(sec, k){
   for (let i = 0; i < 22; i++){ const m = (lo + hi)/2; if (pgK(m) < k) lo = m; else hi = m; }
   const y = sec.getBoundingClientRect().top + scrollY + lo*len;
   if (lenis) lenis.scrollTo(y, { immediate:true, force:true }); else scrollTo(0, y);
+  return y;
 }
 function pgState(sec){
   const tr = sec.querySelector('.pg-track'), max = Math.max(1, (tr.__sw || (tr.__sw = tr.scrollWidth)) - innerWidth);
   const len = sec.offsetHeight - innerHeight, p = clamp(-sec.getBoundingClientRect().top / len);
   return { max, k: pgK(p) };
 }
-let pgT = null;
+// one animator per gallery: input only moves the target, every frame eases toward it, so the strip never jumps between touch samples
+let pgA = null, pgT = null;
+function pgRun(){
+  if (pgA.raf) return; let last = performance.now();
+  const step = now => { const a = pgA, dt = Math.min(48, now - last); last = now;
+    if (a.v){ a.v *= Math.pow(.9955, dt); a.target = clamp(a.target - a.v*dt / a.max);
+      if (Math.abs(a.v) < .015 || a.target <= 0 || a.target >= 1) a.v = 0; }
+    a.k += (a.target - a.k) * (1 - Math.pow(.6, dt/16.7));
+    if (Math.abs(a.target - a.k) < 2e-5) a.k = a.target;
+    a.y = pgScrollTo(a.sec, a.k); dirty = false; frame();
+    a.raf = (a.touching || a.v || a.k !== a.target) ? requestAnimationFrame(step) : 0; };
+  pgA.raf = requestAnimationFrame(step);
+}
+function pgGrab(sec){
+  if (pgA && pgA.sec === sec){ pgA.v = 0; pgA.target = pgA.k; return pgA; }
+  if (pgA && pgA.raf) cancelAnimationFrame(pgA.raf);
+  const s = pgState(sec); return pgA = { sec, max: s.max, k: s.k, target: s.k, v: 0, raf: 0, touching: false };
+}
 addEventListener('touchstart', e => {
   const tr = e.target.closest && e.target.closest('.pg-track'); if (!tr || e.touches.length > 1){ pgT = null; return; }
-  const t0 = e.touches[0]; if (pgT && pgT.raf) cancelAnimationFrame(pgT.raf);
-  pgT = { sec: tr.closest('[data-scene="pgal"]'), x: t0.clientX, y: t0.clientY, mode: 0, lx: t0.clientX, lt: performance.now(), v: 0 };
+  const t0 = e.touches[0], sec = tr.closest('[data-scene="pgal"]');
+  if (pgA && pgA.sec === sec && pgA.v){ pgA.v = 0; pgA.target = pgA.k; }   // a touch stops a glide where it is
+  pgT = { sec, x: t0.clientX, y: t0.clientY, mode: 0, pts: [] };
 }, { passive:true });
 addEventListener('touchmove', e => {
   if (!pgT) return; const t0 = e.touches[0], dx = t0.clientX - pgT.x, dy = t0.clientY - pgT.y;
-  if (!pgT.mode){ if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; pgT.mode = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-    if (pgT.mode === 'x'){ const s = pgState(pgT.sec); pgT.max = s.max; pgT.k0 = s.k; pgT.x = t0.clientX; } }
+  if (!pgT.mode){ if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; pgT.mode = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (pgT.mode === 'x'){ const a = pgGrab(pgT.sec); a.touching = true; pgT.k0 = a.target; pgT.x = t0.clientX; } }
   if (pgT.mode !== 'x') return;
   e.preventDefault();
-  const now = performance.now(); pgT.v = (t0.clientX - pgT.lx) / Math.max(1, now - pgT.lt); pgT.lx = t0.clientX; pgT.lt = now;
-  pgT.k = pgT.k0 - (t0.clientX - pgT.x) / pgT.max; pgScrollTo(pgT.sec, pgT.k);
+  const now = performance.now(); pgT.pts.push([now, t0.clientX]); while (pgT.pts.length > 2 && now - pgT.pts[0][0] > 90) pgT.pts.shift();
+  pgA.target = clamp(pgT.k0 - (t0.clientX - pgT.x) / pgA.max); pgRun();
 }, { passive:false });
 addEventListener('touchend', () => {
   if (!pgT || pgT.mode !== 'x'){ pgT = null; return; }
-  const g = pgT; let v = g.v, last = performance.now();          // let a flick glide to a stop
-  const glide = now => { const dt = now - last; last = now; v *= Math.pow(.994, dt); if (Math.abs(v) < .02) { pgT = null; return; }
-    g.k = clamp(g.k - v*dt / g.max); pgScrollTo(g.sec, g.k); if (g.k <= 0 || g.k >= 1) { pgT = null; return; } g.raf = requestAnimationFrame(glide); };
-  g.raf = requestAnimationFrame(glide);
+  const P = pgT.pts, now = performance.now(); pgT = null; pgA.touching = false;
+  if (P.length > 1 && now - P[P.length-1][0] < 80){ const [t1,x1] = P[0], [t2,x2] = P[P.length-1]; pgA.v = clamp((x2 - x1) / Math.max(16, t2 - t1), -3, 3); }
+  pgRun();
 }, { passive:true });
 addEventListener('wheel', e => {
   const tr = e.target.closest && e.target.closest('.pg-track'); if (!tr || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-  e.preventDefault(); const sec = tr.closest('[data-scene="pgal"]'), s = pgState(sec); pgScrollTo(sec, s.k + e.deltaX / s.max);
+  e.preventDefault(); const a = pgGrab(tr.closest('[data-scene="pgal"]')); a.target = clamp(a.target + e.deltaX / a.max); pgRun();
 }, { passive:false });
+// any ordinary vertical scroll hands the gallery back to the page
+addEventListener('scroll', () => { if (pgA && !pgA.raf && !pgT && Math.abs(scrollY - pgA.y) > 2) pgA = null; }, { passive:true });
 function frame(){
   const vh = innerHeight;
   placeChrome();
