@@ -1,0 +1,102 @@
+{
+  "brand": "Presidential Group",
+  "phone": "+30 690 948 4988",
+  "phones": [
+    "+30 690 948 4988",
+    "+30 693 469 8929"
+  ],
+  "home": {
+    "title": "Presidential Group · Villas & apartments on Lemnos and Lesvos, Greece",
+    "description": "Four places to stay in the North Aegean: stone villas with private pools in Platy on Lemnos, a hotel in Myrina, and a seafront villa and apartments on Lesvos.",
+    "image": "presidential-lemnos-villas/presidential-lemnos-villas-pool-15.jpg"
+  },
+  "pages": {
+    "lemnos-residences": {
+      "id": "presidential-lemnos-villas",
+      "name": "Presidential Lemnos Residences",
+      "type": "LodgingBusiness",
+      "title": "Presidential Lemnos Residences · Villas with private pools in Platy, Lemnos",
+      "description": "Stone villas with private infinity pools and sunset views above Platy beach, 3 km from Myrina, Lemnos. Book directly or through Booking.com.",
+      "street": "Stavri",
+      "locality": "Platy",
+      "region": "Lemnos",
+      "postal": "81400",
+      "lat": 39.861615,
+      "lon": 25.077878,
+      "booking": "https://www.booking.com/hotel/gr/presidential-lemnos-villas.html",
+      "amenities": [
+        "Private pool",
+        "Sea view",
+        "Sunset view",
+        "Fully equipped kitchen",
+        "Free private parking"
+      ]
+    },
+    "sotiris-hotel": {
+      "id": "sotiris-hotel",
+      "name": "Sotiris Hotel Apartments",
+      "type": "Hotel",
+      "title": "Sotiris Hotel Apartments · Hotel in Myrina, Lemnos",
+      "description": "Studios and suites in a palm garden, 150 m from Riha Nera beach and a short walk from the centre of Myrina, with a view of the castle.",
+      "street": "Lysis Kyprou 3",
+      "locality": "Myrina",
+      "region": "Lemnos",
+      "postal": "81400",
+      "telephone": "+30 22540 25416",
+      "lat": 39.88555,
+      "lon": 25.06505,
+      "booking": "https://www.booking.com/hotel/gr/sotiris-limnos.html",
+      "amenities": [
+        "Garden",
+        "Reception",
+        "Balcony in every room",
+        "Kitchenette",
+        "Air conditioning",
+        "Free parking",
+        "Wi-Fi"
+      ]
+    },
+    "beach-villa": {
+      "id": "presidential-beach-villa",
+      "name": "Presidential Beach Villa",
+      "type": "LodgingBusiness",
+      "title": "Presidential Beach Villa · Seafront villa with infinity pool, Lesvos",
+      "description": "A villa with an infinity pool, gym and game room on the shore of the Gulf of Gera, near Mytilene, Lesvos. Book directly or through Booking.com.",
+      "street": "Pyrgi",
+      "locality": "Mytilene",
+      "region": "Lesvos",
+      "postal": "81100",
+      "lat": 39.089136,
+      "lon": 26.520299,
+      "booking": "https://www.booking.com/hotel/gr/presidential-beach-villa.html",
+      "amenities": [
+        "Infinity pool",
+        "Sea access",
+        "Gym",
+        "Game room"
+      ]
+    },
+    "sea-view": {
+      "id": "presidential-sea-view",
+      "name": "Presidential Sea View",
+      "type": "LodgingBusiness",
+      "title": "Presidential Sea View · Sea-view apartments near Mytilene, Lesvos",
+      "description": "Bright apartments with glass walls and views of the Gulf of Gera, among olive groves a few minutes from Mytilene and the airport.",
+      "street": "Agia Melani",
+      "locality": "Mytilene",
+      "region": "Lesvos",
+      "postal": "81100",
+      "lat": 39.080262,
+      "lon": 26.532428,
+      "booking": "https://www.booking.com/hotel/gr/presidential-sea-view.html",
+      "amenities": [
+        "Sea view",
+        "Fully equipped kitchen",
+        "Air conditioning",
+        "Balcony",
+        "Free private parking",
+        "Wi-Fi"
+      ]
+    }
+  }
+}

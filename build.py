@@ -5,7 +5,7 @@
                      --noindex --out ../presidential-group-demo
 
 Output: index.html, one folder per residence (lemnos-residences/, sotiris-hotel/, beach-villa/,
-sea-view/), travel guides (lemnos/, lesvos/, from src/guides.json), the Beach Villa ad page (villa-gera/, from src/campaign.json, via campaign.py), 404.html, sitemap.xml, robots.txt, assets/ (map textures, icons, share images).
+sea-view/), the same in English under en/ (text from src/i18n/), travel guides (lemnos/, lesvos/, from src/guides.json), the Beach Villa ad page (villa-gera/, from src/campaign.json, via campaign.py), 404.html, sitemap.xml, robots.txt, assets/ (map textures, icons, share images).
 Photos are read from photos/ (JPEG plus -800.webp and -1600.webp next to each).
 """
 import argparse, base64, datetime, html, json, re, shutil
@@ -77,7 +77,8 @@ def icons_and_share_images(out, seo):
         im.crop((l, t, l + tw, t + th)).save(og / f"{slug}.jpg", quality=82, optimize=True, progressive=True)
 
 
-def jsonld(seo, site, slug=None):
+def jsonld(seo, site, slug=None, lang="el"):
+    page_site = site + LANG_DIR[lang]
     org = {
         "@type": "Organization", "@id": site + "#org", "name": seo["brand"], "url": site,
         "logo": site + "assets/icon-512.png",
@@ -89,8 +90,8 @@ def jsonld(seo, site, slug=None):
         assets = json.loads((SRC / "assets.json").read_text(encoding="utf-8"))
         photos = [site + "photos/" + f for f in assets["GAL"][p["id"]][:8]]
         return {
-            "@type": p["type"], "@id": site + s + "/#lodging", "name": p["name"],
-            "description": p["description"], "url": site + s + "/", "image": photos,
+            "@type": p["type"], "@id": page_site + s + "/#lodging", "name": p["name"],
+            "description": p["description"], "url": page_site + s + "/", "image": photos,
             "telephone": p.get("telephone", seo["phone"]),
             "address": {"@type": "PostalAddress", "streetAddress": p["street"],
                         "addressLocality": p["locality"], "addressRegion": p["region"],
@@ -107,33 +108,44 @@ def jsonld(seo, site, slug=None):
         p = seo["pages"][slug]
         graph = [org, lodging(slug, p), {
             "@type": "BreadcrumbList", "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": seo["brand"], "item": site},
-                {"@type": "ListItem", "position": 2, "name": p["name"], "item": site + slug + "/"}]}]
+                {"@type": "ListItem", "position": 1, "name": seo["brand"], "item": page_site},
+                {"@type": "ListItem", "position": 2, "name": p["name"], "item": page_site + slug + "/"}]}]
     else:
-        graph = [org, {"@type": "WebSite", "@id": site + "#site", "url": site, "name": seo["brand"],
-                       "inLanguage": "el", "publisher": {"@id": site + "#org"}}]
+        graph = [org, {"@type": "WebSite", "@id": page_site + "#site", "url": page_site, "name": seo["brand"],
+                       "inLanguage": lang, "publisher": {"@id": site + "#org"}}]
         graph += [lodging(s, p) for s, p in seo["pages"].items()]
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
 
 
-def head(seo, site, slug, noindex, base_path):
+LANG_DIR = {"el": "", "en": "en/"}
+LOCALE = {"el": "el_GR", "en": "en_GB"}
+
+
+def head(seo, site, slug, noindex, base_path, lang="el"):
     d = seo["pages"][slug] if slug else seo["home"]
-    url = site + (slug + "/" if slug else "")
+    tail = slug + "/" if slug else ""
+    page_site = site + LANG_DIR[lang]
+    url = page_site + tail
+    alts = "".join(f'<link rel="alternate" hreflang="{l}" href="{site}{p}{tail}">\n' for l, p in LANG_DIR.items())
+    alts += f'<link rel="alternate" hreflang="x-default" href="{site}{tail}">\n'
+    other = [l for l in LANG_DIR if l != lang][0]
     img = site + f"assets/og/{slug or 'home'}.jpg"
     robots = "noindex, nofollow" if noindex else "index, follow, max-image-preview:large"
     return f"""<!doctype html>
-<html lang="el">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(d['title'])}</title>
 <meta name="description" content="{esc(d['description'])}">
 <meta name="robots" content="{robots}">
-<link rel="canonical" href="{url}" data-site="{site}">
+<link rel="canonical" href="{url}" data-site="{page_site}">
+{alts}
 <meta name="theme-color" content="#0b1f36">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{esc(seo['brand'])}">
-<meta property="og:locale" content="el_GR">
+<meta property="og:locale" content="{LOCALE[lang]}">
+<meta property="og:locale:alternate" content="{LOCALE[other]}">
 <meta property="og:title" content="{esc(d['title'])}">
 <meta property="og:description" content="{esc(d['description'])}">
 <meta property="og:url" content="{url}">
@@ -147,7 +159,7 @@ def head(seo, site, slug, noindex, base_path):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script type="application/ld+json">{jsonld(seo, site, slug)}</script>
+<script type="application/ld+json">{jsonld(seo, site, slug, lang)}</script>
 <style>html,body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
 </head>
 <body>
@@ -309,6 +321,59 @@ def guide_page(seo, guides, key, site, noindex, base_path, assets):
 """
 
 
+GREEK = re.compile(r"[\u0370-\u03FF\u1F00-\u1FFF]")
+LANG_SWITCH = {"el": ("en", "EN", "English"), "en": ("el", "ΕΛ", "Ελληνικά")}
+
+
+def translate(text, lang):
+    """The template is written in Greek; other languages swap each Greek phrase from src/i18n/<lang>.json."""
+    if lang == "el":
+        return text
+    table = json.loads((SRC / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+    for el in sorted(table, key=len, reverse=True):          # longest first, so phrases win over single words
+        text = text.replace(el, table[el])
+    text = (text.replace('lang="el"', f'lang="{lang}"')
+                .replace("document.documentElement.lang = 'el';", f"document.documentElement.lang = '{lang}';"))
+    text = re.sub(r"score:'(\d+),(\d)'", r"score:'\1.\2'", text)      # 9,4 -> 9.4 outside Greek
+    left = sorted(set(m.group(0) for m in re.finditer(r"[^<>'\"`{}\n]*[\u0370-\u03FF\u1F00-\u1FFF][^<>'\"`{}\n]*", text)))
+    left = [x for x in left if x.strip() not in ("ΕΛ", "Ελληνικά")]
+    if left:
+        raise SystemExit(f"Untranslated text for {lang} (add it to src/i18n/{lang}.json): {left[:10]}")
+    return text
+
+
+def residence_pages(out, lang, seo, site, base_path, hf, noindex):
+    """Home page and one page per residence, in one language."""
+    alt_lang, alt_label, alt_name = LANG_SWITCH[lang]
+    page = translate((SRC / "template.html").read_text(encoding="utf-8"), lang)
+    page = (page.replace("__ASSETS__", (SRC / "assets.json").read_text(encoding="utf-8"))
+                .replace("__ISLANDS__", (SRC / "islands.json").read_text(encoding="utf-8"))
+                .replace("__HF__", hf)
+                .replace("__SEO__", json.dumps(seo, ensure_ascii=False))
+                .replace("__PATHMODE__", "true")
+                .replace("__MAPV__", "B")
+                .replace("__GUIDE_BASE__", base_path)
+                .replace("__LANG_PREFIX__", LANG_DIR[lang])
+                .replace("__ALT_BASE__", base_path + LANG_DIR[alt_lang])
+                .replace("__ALT_LANG__", alt_lang)
+                .replace("__ALT_LABEL__", alt_label)
+                .replace("__ALT_NAME__", alt_name))
+    page = page.replace('<link rel="preconnect" href="https://fonts.googleapis.com">\n', "", 1)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(head(seo, site, None, noindex, base_path, lang) + page + "\n</body>\n</html>\n", encoding="utf-8")
+    for slug in seo["pages"]:
+        body = page
+        pre = SRC / "prerender" / LANG_DIR[lang] / f"{slug}.html"
+        if pre.exists():                                     # the residence page as static HTML
+            frag = pre.read_text(encoding="utf-8").replace("/Presidential-Group/", base_path)
+            body = (body.replace(f'<main lang="{lang}" id="home">', f'<main lang="{lang}" id="home" hidden>', 1)
+                        .replace(f'<main lang="{lang}" id="prop" hidden></main>', f'<main lang="{lang}" id="prop">{frag}</main>', 1))
+            body = body.replace(f'class="lang-sw" href="{base_path}{LANG_DIR[alt_lang]}"', f'class="lang-sw" href="{base_path}{LANG_DIR[alt_lang]}{slug}/"')
+        (out / slug).mkdir(exist_ok=True)
+        (out / slug / "index.html").write_text(head(seo, site, slug, noindex, base_path, lang) + body + "\n</body>\n</html>\n", encoding="utf-8")
+
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", default=DEFAULT_SITE, help="public address of the site, ending in /")
@@ -327,26 +392,9 @@ def main():
 
     hf = map_textures(out)
     icons_and_share_images(out, seo)
-    page = (SRC / "template.html").read_text(encoding="utf-8")
-    page = (page.replace("__ASSETS__", (SRC / "assets.json").read_text(encoding="utf-8"))
-                .replace("__ISLANDS__", (SRC / "islands.json").read_text(encoding="utf-8"))
-                .replace("__HF__", hf)
-                .replace("__SEO__", json.dumps(seo, ensure_ascii=False))
-                .replace("__PATHMODE__", "true")
-                .replace("__MAPV__", "B")
-                .replace("__GUIDE_BASE__", base_path))
-    page = page.replace('<link rel="preconnect" href="https://fonts.googleapis.com">\n', "", 1)
-
-    (out / "index.html").write_text(head(seo, site, None, args.noindex, base_path) + page + "\n</body>\n</html>\n", encoding="utf-8")
-    for slug in seo["pages"]:
-        body = page
-        pre = SRC / "prerender" / f"{slug}.html"
-        if pre.exists():                                     # the residence page as static HTML
-            frag = pre.read_text(encoding="utf-8").replace("/Presidential-Group/", base_path)
-            body = (body.replace('<main lang="el" id="home">', '<main lang="el" id="home" hidden>', 1)
-                        .replace('<main lang="el" id="prop" hidden></main>', f'<main lang="el" id="prop">{frag}</main>', 1))
-        (out / slug).mkdir(exist_ok=True)
-        (out / slug / "index.html").write_text(head(seo, site, slug, args.noindex, base_path) + body + "\n</body>\n</html>\n", encoding="utf-8")
+    seo_en = json.loads((SRC / "i18n" / "seo_en.json").read_text(encoding="utf-8"))
+    for lang, s in (("el", seo), ("en", seo_en)):
+        residence_pages(out / LANG_DIR[lang], lang, s, site, base_path, hf, args.noindex)
 
     guides = json.loads((SRC / "guides.json").read_text(encoding="utf-8"))
     assets = json.loads((SRC / "assets.json").read_text(encoding="utf-8"))
@@ -375,6 +423,7 @@ a{{color:#e7d3a4}}h1{{font-weight:400;font-size:40px;margin:0 0 12px}}</style></
             (out / "sitemap.xml").unlink()
     else:
         urls = [site] + [site + s + "/" for s in seo["pages"]] + [site + k + "/" for k in guides]
+        urls += [site + "en/"] + [site + "en/" + s + "/" for s in seo["pages"]]
         (out / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls)

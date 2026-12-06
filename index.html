@@ -7,10 +7,15 @@
 <meta name="description" content="Τέσσερα καταλύματα στο Βόρειο Αιγαίο: πέτρινες βίλες με ιδιωτική πισίνα στο Πλατύ Λήμνου, ξενοδοχείο στη Μύρινα, βίλα και διαμερίσματα δίπλα στη θάλασσα στη Λέσβο.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://skoutstudio.github.io/Presidential-Group/" data-site="https://skoutstudio.github.io/Presidential-Group/">
+<link rel="alternate" hreflang="el" href="https://skoutstudio.github.io/Presidential-Group/">
+<link rel="alternate" hreflang="en" href="https://skoutstudio.github.io/Presidential-Group/en/">
+<link rel="alternate" hreflang="x-default" href="https://skoutstudio.github.io/Presidential-Group/">
+
 <meta name="theme-color" content="#0b1f36">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Presidential Group">
 <meta property="og:locale" content="el_GR">
+<meta property="og:locale:alternate" content="en_GB">
 <meta property="og:title" content="Presidential Group · Βίλες &amp; διαμερίσματα σε Λήμνο και Λέσβο">
 <meta property="og:description" content="Τέσσερα καταλύματα στο Βόρειο Αιγαίο: πέτρινες βίλες με ιδιωτική πισίνα στο Πλατύ Λήμνου, ξενοδοχείο στη Μύρινα, βίλα και διαμερίσματα δίπλα στη θάλασσα στη Λέσβο.">
 <meta property="og:url" content="https://skoutstudio.github.io/Presidential-Group/">
@@ -690,6 +695,8 @@ footer .copy-btn{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;fo
 .f-bot .sc{font-size:26px;letter-spacing:0;text-transform:none;color:var(--gold-soft);font-weight:400}
 .f-bot button{color:var(--white);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
 .f-bot button:hover{color:var(--gold-soft)}
+.f-bot a.lang-sw{color:var(--white);text-decoration:none;border-bottom:1px solid rgba(251,248,242,.35)}
+.topnav .small a.lang-sw{border:1px solid currentColor;border-radius:999px;padding:5px 9px;letter-spacing:.2em;align-self:flex-end}
 
 @media (max-width:760px){
   .pe-row,.pe-row.rev{grid-template-columns:1fr;grid-template-rows:auto}
@@ -730,6 +737,7 @@ footer .copy-btn{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;fo
   .topnav{top:calc(14px + env(safe-area-inset-top,0px));gap:8px}
   .topnav .big{font-size:16px}
   .topnav .small > a{display:none}
+  .topnav .small > a.lang-sw{display:block}
   body.scrolled .topnav .small{display:none}
   .p-back{top:calc(84px + env(safe-area-inset-top,0px))}
   /* concept */
@@ -841,7 +849,7 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
   </a>
   <nav class="topnav" aria-label="Κύρια">
     <a class="big" href="#residences">Επίλεξε<br>κατάλυμα</a>
-    <div class="small"><a href="#contact">Κράτηση</a><a href="#contact">Επικοινωνία</a></div>
+    <div class="small"><a href="#contact">Κράτηση</a><a href="#contact">Επικοινωνία</a><a class="lang-sw" href="/Presidential-Group/en/" hreflang="en" lang="en">EN</a></div>
   </nav>
   <div class="rail" aria-hidden="true"><span class="count" id="count">00</span><span class="line"><i id="railbar"></i></span><span class="word">Scroll</span></div>
 </div>
@@ -1035,7 +1043,7 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
     </div>
   </div>
   <div class="f-word" aria-hidden="true"><span class="d">Presidential</span><span class="sc">Group</span></div>
-  <div class="f-bot"><span>© 2026 Presidential Group · Λήμνος · Λέσβος</span><span class="sc">Where time slows down</span><button id="toTop">↑ Αρχή</button></div>
+  <div class="f-bot"><span>© 2026 Presidential Group · Λήμνος · Λέσβος</span><span class="sc">Where time slows down</span><a class="lang-sw" href="/Presidential-Group/en/" hreflang="en" lang="en">English</a><button id="toTop">↑ Αρχή</button></div>
 </footer>
 
 
@@ -1056,8 +1064,11 @@ const pathSlug = () => PATHMODE ? ((location.pathname.match(SLUG_RE) || [])[1] |
 const START_SLUG = pathSlug();
 const BASE = PATHMODE ? location.pathname.replace(SLUG_RE, '/').replace(/index\.html$/, '') : location.pathname + location.search;
 // Photo and texture paths become absolute (/…/photos/x.jpg) so they work from any address.
-if (PATHMODE){ for (const k in A.IMG) A.IMG[k] = BASE + A.IMG[k];
-  for (const k in HF) if (typeof HF[k] === 'string' && !HF[k].startsWith('data:')) HF[k] = BASE + HF[k]; }
+// The English pages live under en/; photos and textures stay at the site root.
+const LANGP = '', ALT_BASE = '/Presidential-Group/en/';
+const ROOT = PATHMODE && LANGP && BASE.endsWith(LANGP) ? BASE.slice(0, -LANGP.length) : BASE;
+if (PATHMODE){ for (const k in A.IMG) A.IMG[k] = ROOT + A.IMG[k];
+  for (const k in HF) if (typeof HF[k] === 'string' && !HF[k].startsWith('data:')) HF[k] = ROOT + HF[k]; }
 const SEO = {"brand": "Presidential Group", "phone": "+30 690 948 4988", "phones": ["+30 690 948 4988", "+30 693 469 8929"], "home": {"title": "Presidential Group · Βίλες & διαμερίσματα σε Λήμνο και Λέσβο", "description": "Τέσσερα καταλύματα στο Βόρειο Αιγαίο: πέτρινες βίλες με ιδιωτική πισίνα στο Πλατύ Λήμνου, ξενοδοχείο στη Μύρινα, βίλα και διαμερίσματα δίπλα στη θάλασσα στη Λέσβο.", "image": "presidential-lemnos-villas/presidential-lemnos-villas-pool-15.jpg"}, "pages": {"lemnos-residences": {"id": "presidential-lemnos-villas", "name": "Presidential Lemnos Residences", "type": "LodgingBusiness", "title": "Presidential Lemnos Residences · Βίλες με πισίνα στο Πλατύ Λήμνου", "description": "Πέτρινες βίλες με ιδιωτική πισίνα και θέα στο ηλιοβασίλεμα, πάνω από την παραλία του Πλατέος, 3 χλμ. από τη Μύρινα. Κράτηση απευθείας ή μέσω Booking.com.", "street": "Σταύρι", "locality": "Πλατύ", "region": "Λήμνος", "postal": "81400", "lat": 39.861615, "lon": 25.077878, "booking": "https://www.booking.com/hotel/gr/presidential-lemnos-villas.html", "amenities": ["Ιδιωτική πισίνα", "Θέα στη θάλασσα", "Θέα στο ηλιοβασίλεμα", "Πλήρως εξοπλισμένη κουζίνα", "Δωρεάν ιδιωτικό πάρκινγκ"]}, "sotiris-hotel": {"id": "sotiris-hotel", "name": "Sotiris Hotel Apartments", "type": "Hotel", "title": "Sotiris Hotel Apartments · Ξενοδοχείο στη Μύρινα Λήμνου", "description": "Στούντιο και σουίτες σε κήπο με φοίνικες, 150 μ. από την παραλία Ρηχά Νερά και λίγα βήματα από το κέντρο της Μύρινας, με θέα στο κάστρο.", "street": "Λύσης Κύπρου 3", "locality": "Μύρινα", "region": "Λήμνος", "postal": "81400", "telephone": "+30 22540 25416", "lat": 39.88555, "lon": 25.06505, "booking": "https://www.booking.com/hotel/gr/sotiris-limnos.html", "amenities": ["Κήπος", "Ρεσεψιόν", "Μπαλκόνι σε κάθε δωμάτιο", "Κουζινάκι", "Κλιματισμός", "Δωρεάν πάρκινγκ", "Wi-Fi"]}, "beach-villa": {"id": "presidential-beach-villa", "name": "Presidential Beach Villa", "type": "LodgingBusiness", "title": "Presidential Beach Villa · Βίλα με πισίνα δίπλα στη θάλασσα, Λέσβος", "description": "Βίλα με infinity πισίνα, γυμναστήριο και game room, πάνω στην ακτή του Κόλπου της Γέρας, κοντά στη Μυτιλήνη. Κράτηση απευθείας ή μέσω Booking.com.", "street": "Πυργί", "locality": "Μυτιλήνη", "region": "Λέσβος", "postal": "81100", "lat": 39.089136, "lon": 26.520299, "booking": "https://www.booking.com/hotel/gr/presidential-beach-villa.html", "amenities": ["Infinity πισίνα", "Πρόσβαση στη θάλασσα", "Γυμναστήριο", "Game room"]}, "sea-view": {"id": "presidential-sea-view", "name": "Presidential Sea View", "type": "LodgingBusiness", "title": "Presidential Sea View · Διαμερίσματα με θέα θάλασσα, Μυτιλήνη", "description": "Φωτεινά διαμερίσματα με τζαμαρίες και θέα στον Κόλπο της Γέρας, μέσα στους ελαιώνες, λίγα λεπτά από τη Μυτιλήνη και το αεροδρόμιο.", "street": "Αγία Μελάνη", "locality": "Μυτιλήνη", "region": "Λέσβος", "postal": "81100", "lat": 39.080262, "lon": 26.532428, "booking": "https://www.booking.com/hotel/gr/presidential-sea-view.html", "amenities": ["Θέα στη θάλασσα", "Πλήρως εξοπλισμένη κουζίνα", "Κλιματισμός", "Μπαλκόνι", "Δωρεάν ιδιωτικό πάρκινγκ", "Wi-Fi"]}}};
 // Title, description and canonical address follow the page being shown.
 function setMeta(slug){
@@ -1065,6 +1076,7 @@ function setMeta(slug){
   document.title = d.title;
   const m = document.querySelector('meta[name="description"]'); if (m) m.content = d.description;
   const c = document.querySelector('link[rel="canonical"]'); if (c && c.dataset.site) c.href = c.dataset.site + (slug ? slug + '/' : '');
+  document.querySelectorAll('a.lang-sw').forEach(a => { if (ALT_BASE) a.href = ALT_BASE + (slug ? slug + '/' : ''); });
 }
 const curSlug = () => PATHMODE ? pathSlug() : location.hash.slice(1);
 const propHref = slug => PATHMODE ? BASE + slug + '/' : '#' + slug;
@@ -1158,7 +1170,7 @@ const goTop = y => lenis ? lenis.scrollTo(y, { duration:1.6 }) : scrollTo({ top:
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   const href = a.getAttribute('href');
-  if (PATHMODE && !href.startsWith('#') && a.origin === location.origin && !a.target){ const m = a.pathname.match(SLUG_RE);
+  if (PATHMODE && !href.startsWith('#') && a.origin === location.origin && !a.target && !a.hasAttribute('hreflang')){ const m = a.pathname.match(SLUG_RE);
     if (m && PAGE[m[1]]){ e.preventDefault(); return goProp(PAGE[m[1]]); }
     if (a.pathname === BASE && !a.hash){ e.preventDefault(); return goHomeAt('top'); } }
   if (!href.startsWith('#')) return;
