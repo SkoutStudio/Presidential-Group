@@ -66,7 +66,8 @@ img{display:block;max-width:100%}
 .cursor.big b{transform:scale(1.7)}
 .cursor.drag b{transform:scale(2)}
 @media (pointer:fine){.cursor{display:block}}
-[data-rise]{transform:translateY(var(--rise,0px))}
+/* a rising heading carries the elements after it, so it never slides over them */
+[data-rise],[data-rise] ~ *{transform:translateY(var(--rise,0px))}
 .pinwrap{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
@@ -792,6 +793,16 @@ footer .copy-btn{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;fo
   .p-hero .circ{transform:translateX(-50%) scale(.82);bottom:4vh}
   .p-gal{height:300vh}
   .pg-head{top:96px}
+  /* phone gallery: heading in the flow, photos sized to the room left under it */
+  .p-gal .pinwrap{justify-content:flex-start;padding-top:calc(96px + env(safe-area-inset-top,0px))}
+  .pg-head{position:relative;top:auto;left:auto;margin-left:16px}
+  .pg-head h2{font-size:40px;margin-top:10px}
+  .p-gal{--gh:max(190px, calc(100vh - 380px))}
+  @supports (height:100svh){ .p-gal{--gh:max(190px, calc(100svh - 380px))} }
+  .pg-track{margin-top:22px}
+  .pg-f.s0 img{height:var(--gh);width:calc(var(--gh) * .74)}
+  .pg-f.s1 img{height:calc(var(--gh) * .74);width:calc(var(--gh) * 1.13)}
+  .pg-f.s2 img{height:calc(var(--gh) * .9);width:calc(var(--gh) * .65)}
   .p-exp{padding-block:96px 30px}
   .pe-head{margin-bottom:56px}
   .pe-row{margin-bottom:70px;gap:16px}
@@ -1824,7 +1835,7 @@ function frame(){
     const len = oh - vh, p = len > 20 ? clamp(-r.top/len) : clamp((vh - r.top)/(vh + r.height));
     SCENES[el.dataset.scene](p, el);
   }
-  rises.forEach(([el, r]) => { if (r.top < vh*1.2 && r.bottom > -vh*.2){ const k = clamp((vh - r.top)/(vh*.6)); el.style.setProperty('--rise', ((1-ease(k))*70)+'px'); } });
+  rises.forEach(([el, r]) => { if (r.top < vh*1.2 && r.bottom > -vh*.2){ const k = clamp((vh - r.top)/(vh*.6)); (el.parentElement || el).style.setProperty('--rise', ((1-ease(k))*(innerWidth < 760 ? 36 : 70))+'px'); } });
 }
 let dirty = true;
 addEventListener('scroll', () => { dirty = true; }, { passive:true });
