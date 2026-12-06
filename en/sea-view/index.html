@@ -844,7 +844,24 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
 .dn button span{font-size:12px;letter-spacing:0;margin-right:3px}
 .dn button[aria-pressed="true"]{background:#fff;color:var(--navy);opacity:1}
 .dn button:hover{opacity:1}
-@media (max-width:760px){ .dn{left:50%;transform:translateX(-50%);bottom:calc(5vh + 150px + env(safe-area-inset-bottom,0px))} .dn button{padding:7px 11px;font-size:9px} }
+.hero .slow{display:none}
+/* phones: title at the very top, logo row under it, small day/night switch bottom left,
+   and the tagline slowly coming into focus under the title */
+@media (max-width:760px){
+  /* title first, then the logo row moved down under it while the visitor is on the hero */
+  :root{--chy:calc(16.5vw * .8 + 11vw * .6 + 26px)}
+  .hero .title{top:calc(14px + env(safe-area-inset-top,0px));bottom:auto}
+  .chrome{transition:opacity 1s .2s,transform .6s cubic-bezier(.2,.7,.2,1)}
+  body.at-hero .chrome{transform:translateY(var(--chy))}
+  .hero .circ{bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) scale(.8)}
+  .hero .slow{display:block;position:absolute;left:80px;right:92px;top:calc(var(--chy) + 24px + env(safe-area-inset-top,0px));text-align:center;white-space:nowrap;color:var(--gold-soft);font-size:21px;line-height:1;text-shadow:0 2px 16px rgba(6,16,28,.55),0 0 3px rgba(6,16,28,.35);
+    opacity:0;filter:blur(8px);transform:translateY(10px);letter-spacing:.06em;transition:opacity 2.6s 3.4s ease,filter 2.8s 3.4s ease,transform 2.8s 3.4s cubic-bezier(.2,.7,.2,1),letter-spacing 3.2s 3.4s ease}
+  body.opened .hero .slow{opacity:var(--to,1);filter:none;transform:translateY(var(--ty,0));letter-spacing:0}
+  .dn{left:max(16px, env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:2px;gap:0;transform:scale(.5);transform-origin:0 100%}
+  .dn button{font-size:7.5px;letter-spacing:.16em;padding:5px 8px}
+  .dn button span{font-size:9px;margin-right:2px}
+}
+
 
 @media (max-width:760px){ .grain{animation:none} .chrome{mix-blend-mode:normal} }
 .f-book{margin-top:26px}.f-book .lbl{display:block;margin-bottom:10px;opacity:.7}.f-book>div{display:flex;flex-wrap:wrap;gap:8px}.f-book .pill{margin-top:0;font-size:10px;padding:10px 16px;color:var(--white);border-color:rgba(231,211,164,.55)}.f-book .pill:hover{background:var(--gold-soft);color:var(--ink)}
@@ -889,6 +906,7 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
       <div class="shade"></div>
       <h1 class="title"><span class="d">Presidential</span><span class="sc">Group</span></h1>
       <span class="flank l d">Where time</span><span class="flank r d">slows down</span>
+      <span class="slow sc" aria-hidden="true">Where time slows down</span>
       <div class="dn" role="group" aria-label="Day or night"><button type="button" data-dn="day" aria-pressed="true"><span aria-hidden="true">☀</span> Day</button><button type="button" data-dn="night" aria-pressed="false"><span aria-hidden="true">☾</span> Night</button></div>
       <a class="circ" href="#residences" style="color:#fff">
         <svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="64" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-dasharray="110 16 3 16"/></svg>
@@ -1940,6 +1958,7 @@ function frame(){
   const vh = innerHeight;
   placeChrome();
   document.body.classList.toggle('scrolled', scrollY > innerHeight*.5 || homeEl.hidden && scrollY > 40);
+  document.body.classList.toggle('at-hero', !homeEl.hidden && scrollY < innerHeight*.35);
   if (homeEl.hidden) mapVisible = false;
   // read every position first, then write, so the browser lays out the page once per frame
   const reads = sceneEls.map(el => [el, el.getBoundingClientRect(), el.offsetHeight]);
