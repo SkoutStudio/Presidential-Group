@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://presidential-group.pages.dev/sitemap.xml
