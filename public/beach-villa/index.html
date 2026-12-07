@@ -976,6 +976,11 @@ body .topnav .small{font-size:10.5px;letter-spacing:.22em}
   .chrome::before{display:none}
   body.scrolled .chrome{mix-blend-mode:difference}
 }
+
+/* phones: hero photo shown whole, slowly panning left to right and back */
+.hero .ph.pan{inset:-4% auto -4% 0;width:calc(108svh * 16 / 9);background-position:50% 50%;animation:heropan 56s ease-in-out infinite;will-change:translate}
+@supports (height:100lvh){ .hero .ph.pan{width:calc(108lvh * 16 / 9)} }
+@keyframes heropan{0%,100%{translate:calc((100vw - 100%) * .55) 0}30%{translate:calc(100vw - 100%) 0}75%{translate:0 0}}
 </style>
 
 <div class="chrome">
@@ -1337,7 +1342,8 @@ const warmSoon = () => { clearTimeout(warmT); warmT = setTimeout(() => (window.r
 addEventListener('scroll', () => { if (!warmT || warmT === -1) return; clearTimeout(warmT); warmT = setTimeout(warmImages, 250); }, { passive:true });
 if (document.readyState === 'complete') warmSoon(); else addEventListener('load', warmSoon, { once:true });
 document.querySelectorAll('[data-bg]').forEach(el => { const port = innerHeight > innerWidth * 1.1, need = innerWidth * Math.min(devicePixelRatio || 1, 2);
-  const f = src(el.dataset.bg).replace(/\.jpg$/, port ? '-p1800.webp' : need <= 1600 ? '-1600.webp' : '-2400.webp'); if (port) el.classList.add('port'); el.style.backgroundImage = `url(${f})`; el.dataset.file = A.SLOT[el.dataset.bg]; });
+  const pan = port && el.dataset.bg === 'hero_day' && !matchMedia('(prefers-reduced-motion: reduce)').matches;   // phones: whole landscape photo, slowly panned
+  const f = src(el.dataset.bg).replace(/\.jpg$/, pan ? '-2400.webp' : port ? '-p1800.webp' : need <= 1600 ? '-1600.webp' : '-2400.webp'); if (port) el.classList.add(pan ? 'pan' : 'port'); el.style.backgroundImage = `url(${f})`; el.dataset.file = A.SLOT[el.dataset.bg]; });
 
 const clamp = (v,a=0,b=1) => Math.min(b, Math.max(a, v));
 const seg = (p,a,b) => clamp((p-a)/(b-a));
