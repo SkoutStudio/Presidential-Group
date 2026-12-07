@@ -1007,6 +1007,12 @@ body .topnav .small{font-size:10.5px;letter-spacing:.22em}
 .mapv-B .pin .em,.mapv-B .pin .tag .th{display:none!important}
 .mapv-B .pin:hover .head,.mapv-B .pin.hl .head{border-color:#fff;transform:scale(1.1)}
 @media (max-width:760px){ .mapv-B .pin .head{width:46px;height:46px} }
+
+/* phones: the olive-grove aerial and the residence heroes are shown whole, slowly panning */
+@media (max-width:760px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
+  .clouds .ph img,.p-hero .ph-wrap img.cover{position:absolute;left:0;top:0;right:auto;bottom:auto;height:100%;width:auto;max-width:none;object-fit:cover;animation:imgpan 52s ease-in-out infinite;will-change:translate}
+}
+@keyframes imgpan{0%,100%{translate:calc((100vw - 100%) * .5) 0}30%{translate:calc(100vw - 100%) 0}75%{translate:0 0}}
 </style>
 
 <div class="chrome">
