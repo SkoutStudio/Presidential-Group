@@ -826,15 +826,14 @@ footer .copy-btn{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;fo
 
 @media (max-width:760px){
   .arc text{font-size:15px;letter-spacing:.16em}
-  .hz{height:auto}
-  .hz .pinwrap{position:relative;height:auto;overflow:visible}
-  .hz .track{flex-direction:column;align-items:stretch;width:auto;transform:none!important;gap:34px;padding:110px max(16px, env(safe-area-inset-right,0px)) 90px max(16px, env(safe-area-inset-left,0px))}
-  .hz .words{align-self:flex-start}
-  .hz .words .d{font-size:21vw}
-  .hz .words .lbl{position:static;margin-top:14px;letter-spacing:.6em}
-  .hz .tall{width:100%;height:62vh}
-  .hz .tall img{transform:none}
-  .hz .copy{width:auto;padding-right:0;margin-bottom:0;align-self:stretch}
+  /* phones: the same sideways journey as on desktop, about one screen of sideways travel per screen of scroll */
+  .hz{height:300vh}
+  .hz .track{gap:12vw;padding-left:8vw;transform:translate3d(var(--tx,0),0,0)}
+  .hz .words .d{font-size:24vw}
+  .hz .words .lbl{left:.15em;top:auto;bottom:24%;letter-spacing:.7em}
+  .hz .tall{width:76vw;height:60svh}
+  .hz .tall img{transform:scale(1.14) translate3d(var(--ix,0),0,0)}
+  .hz .copy{width:80vw;padding-right:10vw;margin-bottom:12svh}
 }
 
 .dn{position:absolute;left:max(46px, env(safe-area-inset-left,0px));bottom:calc(5vh + env(safe-area-inset-bottom,0px));display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(6,16,28,.38);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity 1s 2.8s;z-index:2}
@@ -845,6 +844,22 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
 .dn button[aria-pressed="true"]{background:#fff;color:var(--navy);opacity:1}
 .dn button:hover{opacity:1}
 .hero .slow{display:none}
+/* scroll progress: a small ring bottom right */
+.sprog{position:fixed;right:max(16px, env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:30px;height:30px;z-index:41;pointer-events:none;mix-blend-mode:difference;color:#fff;opacity:0;transition:opacity .8s}
+.sprog svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.sprog circle{fill:none;stroke:currentColor;stroke-width:1.2}
+.sprog .t{opacity:.28}
+.sprog .f{stroke-dasharray:1 1;stroke-dashoffset:1;stroke-linecap:round}
+.sprog b{position:absolute;inset:0;display:grid;place-items:center;font-size:7.5px;letter-spacing:.06em;font-weight:700;font-variant-numeric:tabular-nums}
+body.scrolled .sprog{opacity:.85}
+/* scroll cue: "Scroll down" on the opening screen, "Keep scrolling" after 5 s without input further down */
+.scue{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:41;pointer-events:none;mix-blend-mode:difference;color:#fff;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:8px;letter-spacing:.34em;text-transform:uppercase;font-weight:700;white-space:nowrap;opacity:0;transform:translate(-50%,8px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.scue span{margin-right:-.34em}
+.scue i{display:block;width:1px;height:20px;background:currentColor;opacity:.7;transform-origin:top;animation:scue 2s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes scue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.scue.on{opacity:.8;transform:translate(-50%,0)}
+@media (min-width:761px){.scue{bottom:14px;font-size:9px}.hero .circ{bottom:calc(5vh + 34px + env(safe-area-inset-bottom,0px))}}
+@media (min-width:761px){.sprog{right:28px;bottom:28px;width:38px;height:38px}.sprog b{font-size:9px}}
 /* phones: title at the very top, logo row under it, small day/night switch bottom left,
    and the tagline slowly coming into focus under the title */
 @media (max-width:760px){
@@ -854,9 +869,10 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
   .chrome{transition:opacity 1s .2s,transform .6s cubic-bezier(.2,.7,.2,1)}
   body.at-hero .chrome{transform:translateY(var(--chy))}
   .hero .circ{bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) scale(.8)}
-  .hero .slow{display:block;position:absolute;left:80px;right:92px;top:calc(var(--chy) + 24px + env(safe-area-inset-top,0px));text-align:center;white-space:nowrap;color:var(--gold-soft);font-size:21px;line-height:1;text-shadow:0 2px 16px rgba(6,16,28,.55),0 0 3px rgba(6,16,28,.35);
+  .hero .slow{display:block;position:absolute;display:flex;justify-content:space-between;align-items:center;left:max(14px, env(safe-area-inset-left,0px));right:max(14px, env(safe-area-inset-right,0px));top:calc(14px + 16.5vw*.8 - 11vw*.4 + env(safe-area-inset-top,0px));height:calc(11vw*1.3);white-space:nowrap;color:var(--gold-soft);font-size:clamp(17px,5vw,22px);line-height:1;text-shadow:0 2px 16px rgba(6,16,28,.55),0 0 3px rgba(6,16,28,.35);
     opacity:0;filter:blur(8px);transform:translateY(10px);letter-spacing:.06em;transition:opacity 2.6s 3.4s ease,filter 2.8s 3.4s ease,transform 2.8s 3.4s cubic-bezier(.2,.7,.2,1),letter-spacing 3.2s 3.4s ease}
   body.opened .hero .slow{opacity:var(--to,1);filter:none;transform:translateY(var(--ty,0));letter-spacing:0}
+  .hero .slow i{font-style:normal;flex:0 0 auto;width:calc(50% - 15.5vw);text-align:center}
   .dn{left:max(16px, env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:2px;gap:0;transform:scale(.5);transform-origin:0 100%}
   .dn button{font-size:7.5px;letter-spacing:.16em;padding:5px 8px}
   .dn button span{font-size:9px;margin-right:2px}
@@ -906,7 +922,7 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
       <div class="shade"></div>
       <h1 class="title"><span class="d">Presidential</span><span class="sc">Group</span></h1>
       <span class="flank l d">Where time</span><span class="flank r d">slows down</span>
-      <span class="slow sc" aria-hidden="true">Where time slows down</span>
+      <span class="slow sc" aria-hidden="true"><i>Where time</i><i>slows down</i></span>
       <div class="dn" role="group" aria-label="Day or night"><button type="button" data-dn="day" aria-pressed="true"><span aria-hidden="true">☀</span> Day</button><button type="button" data-dn="night" aria-pressed="false"><span aria-hidden="true">☾</span> Night</button></div>
       <a class="circ" href="#residences" style="color:#fff">
         <svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="64" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-dasharray="110 16 3 16"/></svg>
@@ -1081,6 +1097,8 @@ body.settled .dn{transition-delay:0s;transition-duration:.15s}
 </footer>
 
 
+<div class="scue" aria-hidden="true"><span>Scroll down</span><i></i></div>
+<div class="sprog" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="16" pathLength="1"/><circle class="f" cx="18" cy="18" r="16" pathLength="1"/></svg><b>0</b></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
@@ -1233,7 +1251,7 @@ document.getElementById('toTop').onclick = () => goTop(0);
 
 /* ---------- intro → hero ---------- */
 const startOpen = () => { document.body.classList.add('opened'); document.getElementById('lock').style.opacity = 0;
-  setTimeout(() => document.body.classList.add('ready'), 1400); setTimeout(() => document.body.classList.add('settled'), 5200); };
+  setTimeout(() => document.body.classList.add('ready'), 1400); setTimeout(() => document.body.classList.add('settled'), 5200); setTimeout(() => window.scueSync && scueSync(), 3400); };
 const heroReady = (() => { const i = new Image(), h = document.querySelector('[data-bg="hero_day"]'); i.src = h ? h.style.backgroundImage.slice(5, -2).replace(/\\"/g, '') : src('hero_day'); return i.decode ? i.decode().catch(() => {}) : Promise.resolve(); })();
 if (!PAGE[curSlug()])
   Promise.race([Promise.all([document.fonts ? document.fonts.ready : 0, heroReady]), new Promise(r => setTimeout(r, 4000))]).then(() => setTimeout(startOpen, 500));
@@ -1778,7 +1796,8 @@ const SCENES = {
     const k = seg(p,.25,.62); F1.forEach((s,i) => s.classList.toggle('on', i/F1.length < k));
   },
   statement(p){ const k = seg(p,.28,.66); F2.forEach((s,i) => s.classList.toggle('on', i/F2.length < k)); },
-  hz(p){ const max = (hzTrack.__sw || (hzTrack.__sw = hzTrack.scrollWidth)) - innerWidth; hzTrack.style.setProperty('--tx', (-ease(p)*max)+'px');
+  hz(p){ const max = (hzTrack.__sw || (hzTrack.__sw = hzTrack.scrollWidth)) - innerWidth; hzT = -ease(p)*max;
+    if (innerWidth >= 760 || hzC === null || Math.abs(hzT - hzC) > innerWidth*2){ hzC = hzT; hzTrack.style.setProperty('--tx', hzC+'px'); }
     hzTrack.querySelector('.tall img').style.setProperty('--ix', ((p-.5)*-8)+'%'); },
   coast(p){
     if (!drawPath) return; let k = seg(p,.1,.82);
@@ -1905,10 +1924,26 @@ addEventListener('wheel', e => {
 }, { passive:false });
 // any ordinary vertical scroll hands the gallery back to the page
 addEventListener('scroll', () => { if (pgA && !pgA.raf && !pgT && Math.abs(scrollY - pgA.y) > 2) pgA = null; }, { passive:true });
+const scueEl = document.querySelector('.scue'), scueTx = scueEl.querySelector('span'); let scueIdle = false, scueT = 0;
+function scueSync(){
+  const b = document.body, H = document.documentElement.scrollHeight - innerHeight, k = H > 0 ? scrollY / H : 1;
+  const busy = b.classList.contains('locked') || document.querySelector('#panel.open') || routing;
+  const hero = !homeEl.hidden && scrollY < innerHeight*.12 && b.classList.contains('opened');
+  const idle = scueIdle && !hero && scrollY > innerHeight*.35 && k < .97;
+  const t = hero ? 'Scroll down' : idle ? 'Keep scrolling' : null;
+  if (t && scueTx.textContent !== t && !scueEl.classList.contains('on')) scueTx.textContent = t;
+  scueEl.classList.toggle('on', !!t && !busy);
+}
+const scueKick = () => { if (scueIdle){ scueIdle = false; scueSync(); } clearTimeout(scueT); scueT = setTimeout(() => { scueIdle = true; scueSync(); }, 5000); };
+['scroll','wheel','touchstart','pointerdown','keydown'].forEach(ev => addEventListener(ev, scueKick, { passive:true }));
+scueKick(); setTimeout(scueSync, 3200);
+const sprogEl = document.querySelector('.sprog'), sprogF = sprogEl.querySelector('.f'), sprogN = sprogEl.querySelector('b');
 function frame(){
   const vh = innerHeight;
   placeChrome();
   document.body.classList.toggle('scrolled', scrollY > innerHeight*.5 || homeEl.hidden && scrollY > 40);
+  scueSync();
+  { const H = document.documentElement.scrollHeight - innerHeight, k = H > 0 ? clamp(scrollY / H) : 0; sprogF.style.strokeDashoffset = 1 - k; sprogN.textContent = Math.round(k*100); }
   document.body.classList.toggle('at-hero', !homeEl.hidden && scrollY < innerHeight*.35);
   if (homeEl.hidden) mapVisible = false;
   // read every position first, then write, so the browser lays out the page once per frame
@@ -1930,10 +1965,13 @@ function resize(){
   frame();
 }
 addEventListener('resize', resize);
-let tick = 0; const parLast = { x:0, y:0 };
+let tick = 0, hzT = 0, hzC = null, hzLast = 0; const parLast = { x:0, y:0 };
 function loop(now){
   if (lenis) lenis.raf(now);
   if (dirty || coastReplay || (introEnd && !introShown)){ dirty = false; frame(); }
+  // phones: the North Aegean strip glides after the finger instead of stepping with every scroll event
+  { const dt = Math.min(48, now - (hzLast || now)); hzLast = now;
+    if (hzC !== null && hzC !== hzT){ hzC += (hzT - hzC) * (1 - Math.pow(.78, dt/16.7)); if (Math.abs(hzT - hzC) < .3) hzC = hzT; hzTrack.style.setProperty('--tx', hzC.toFixed(2)+'px'); } }
   const moving = tween || dragging || cloudIn < 1 || Math.abs(par.x - parLast.x) + Math.abs(par.y - parLast.y) > .0005;
   if (renderer && rig.target && mapVisible && (moving || ++tick % (innerWidth < 760 ? 3 : 2) === 0)){
     parLast.x = par.x; parLast.y = par.y;
