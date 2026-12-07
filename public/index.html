@@ -38,7 +38,7 @@
 /* Layout: ERA-style scroll story. Sticky scenes driven by scroll progress; navy night-sea, limestone cream and Aegean-mist blue bands. */
 :root{
   --navy:#0b1f36; --navy-2:#102a47; --gold:#c9a45f; --gold-soft:#e7d3a4;
-  --cream:#f3eee5; --mist:#c3d6e3; --ink:#0f2238; --muted:#5d6b7b; --pale:#a9b6c3; --white:#fbf8f2;
+  --cream:#f3eee5; --mist:#c3d6e3; --ink:#0f2238; --muted:#46535f; --pale:#c2ccd6; --gold-ink:#6e521f; --white:#fbf8f2;
   --display:'Noto Serif Display', 'Didot', Georgia, serif;
   --script:'Pinyon Script', 'Snell Roundhand', cursive;
   --sans:'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -241,7 +241,7 @@ body.locked .map-head,.map-ui.zoom .map-head{opacity:0}
 .shot img.enter{clip-path:inset(100% 0 0 0)}
 .shot img.cur{clip-path:inset(0 0 0 0)}
 .side-copy{display:flex;flex-direction:column;gap:20px;max-width:300px;min-width:0}
-.side-copy p{font-size:13.5px;line-height:1.75;color:#33445a}
+.side-copy p{font-size:13.5px;line-height:1.75;color:#24364a}
 .side-copy button{align-self:flex-start;border:1px solid var(--ink);border-radius:999px;padding:12px 20px;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;font-weight:700}
 .side-copy button:hover{background:var(--ink);color:var(--mist)}
 .homes .big{text-align:center;font-size:clamp(46px,8vw,132px);margin-top:4vh;white-space:nowrap;overflow:hidden;padding-inline:16px}
@@ -476,7 +476,7 @@ body.locked .map-head,.map-ui.zoom .map-head{opacity:0}
 .pl-copy{min-width:0}
 .pl-copy .lbl{color:var(--muted)}
 .pl-copy h2{font-size:clamp(46px,5.4vw,86px);margin:16px 0 22px}
-.pl-copy p{font-size:14px;line-height:1.8;color:#33445a;max-width:440px}
+.pl-copy p{font-size:14px;line-height:1.8;color:#24364a;max-width:440px}
 .pl-copy .sect{color:var(--muted)}
 .pl-dist{list-style:none;max-width:460px}
 .pl-dist li{display:flex;align-items:baseline;gap:12px;padding:11px 0;font-size:14px;border-bottom:1px solid rgba(15,34,56,.12)}
@@ -616,9 +616,9 @@ body.locked .map-head,.map-ui.zoom .map-head{opacity:0}
 .pe-small{grid-column:2;grid-row:1;margin:0;width:72%;justify-self:end;border-radius:999px 999px 0 0;overflow:hidden}
 .pe-small img{width:100%;aspect-ratio:3/4;object-fit:cover}
 .pe-copy{grid-column:2;grid-row:2;min-width:0}
-.pe-n{font-family:var(--display);font-stretch:62.5%;font-size:20px;color:#8a6a2f}
+.pe-n{font-family:var(--display);font-stretch:62.5%;font-size:20px;color:var(--gold-ink)}
 .pe-copy h3{font-size:clamp(32px,3vw,50px);margin:12px 0 16px}
-.pe-copy p{font-size:14px;line-height:1.85;color:#3b4a5c;max-width:380px}
+.pe-copy p{font-size:14px;line-height:1.85;color:#24364a;max-width:380px}
 .pe-row.rev{grid-template-columns:.75fr 1.25fr}
 .pe-row.rev .pe-main{grid-column:2}
 .pe-row.rev .pe-small,.pe-row.rev .pe-copy{grid-column:1}
@@ -764,7 +764,7 @@ footer .copy-btn{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;fo
   .coast-list li.on{opacity:1;transform:none}
   .coast-list li i{position:absolute;left:-24px;top:50%;width:9px;height:9px;margin-top:-4px;border-radius:50%;background:var(--ink)}
   .coast-list li span{font-family:var(--display);font-stretch:62.5%;text-transform:uppercase;font-size:22px;flex:1}
-  .coast-list li b{font-family:var(--display);font-stretch:62.5%;font-weight:400;font-size:20px;font-variant-numeric:tabular-nums;color:#8a6a2f}
+  .coast-list li b{font-family:var(--display);font-stretch:62.5%;font-weight:400;font-size:20px;font-variant-numeric:tabular-nums;color:var(--gold-ink)}
   .coast-list li.origin span{font-family:var(--sans);font-stretch:normal;font-size:10px;letter-spacing:.24em;font-weight:700}
   .coast-list li.origin i{width:15px;height:15px;margin-top:-7px;left:-27px;background:var(--cream);border:1.5px solid var(--ink)}
   .coast .note{font-size:11px}
@@ -930,6 +930,39 @@ body.scrolled .sprog{opacity:.85}
 .pl-open{position:absolute;inset:0;z-index:2}
 .pl-map .pl-lbl{left:50%;top:auto;bottom:22px;transform:translateX(-50%);z-index:3;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+
+/* legibility layer: a floor for the small spaced capitals, calmer tracking, larger reading text, stronger contrast */
+.lbl{font-size:11px;letter-spacing:.22em;font-weight:700}
+.sect{font-size:11px;letter-spacing:.22em}
+.pill{font-size:11px;letter-spacing:.18em}
+.circ{font-size:10px;letter-spacing:.2em}
+.cap,figcaption{font-size:11px;letter-spacing:.16em}
+dt{font-size:10.5px!important;letter-spacing:.2em!important}
+.p-back,.p-switch a{font-size:11px;letter-spacing:.18em}
+.p-score small{font-size:11px}
+.drag{font-size:11px}
+.f-bot,.f-bot span,.f-bot a,.f-bot button,.lang-sw{font-size:11px;letter-spacing:.14em}
+footer small,.f-arches small{font-size:10.5px;letter-spacing:.16em}
+footer h4{font-size:11px;letter-spacing:.24em}
+.chrome .count,.chrome .word{font-size:10px;letter-spacing:.24em}
+.rates .lbl{font-size:11px}
+.rates a strong,.rates a span{font-size:10.5px;letter-spacing:.18em}
+.rates a b small{font-size:10px}
+.pl-copy p,.side-copy p,.pe-copy p,.hz .copy p,.concept p,.stack p,.map-head p{font-size:15px;line-height:1.75}
+.f-cols p{font-size:14.5px;color:#d5dde5}
+.hz .copy p,.concept p,.stack p{color:#34424f}
+body .inter .meta .cap{font-size:11px;letter-spacing:.18em}
+body .side-copy button,body footer .copy-btn{font-size:11px;letter-spacing:.18em}
+body .f-cols h4{font-size:11px;letter-spacing:.26em}
+body .f-arches small,body .legend a small,body .mapv-B .legend a small,body .pl-lbl small,body .pin .tag small,body .mapv-A .pin .tag small,body .island-label small,body .mapv-C .island-label small{font-size:10px;letter-spacing:.18em}
+body .topnav .small{font-size:10.5px;letter-spacing:.22em}
+/* small white type on photos gets a soft shadow so it reads on bright skies and water */
+.p-hero .lbl,.p-hero .p-back,.p-hero .p-switch a,.grow .lbl,.grow .sub,.hero .flank,.homes .shot .lbl{text-shadow:0 1px 12px rgba(6,16,28,.55),0 0 2px rgba(6,16,28,.35)}
+@media (max-width:760px){
+  .bkbar a{font-size:10px;letter-spacing:.16em}
+  .bkbar a svg{width:14px;height:14px}
+  .tabs button,.coast .tabs button{font-size:11px;letter-spacing:.16em}
+}
 </style>
 
 <div class="chrome">
