@@ -1034,6 +1034,13 @@ body .topnav .small{font-size:10.5px;letter-spacing:.22em}
   .amen li.on{opacity:1}
   .p-feat .pinwrap::after{background:linear-gradient(180deg,rgba(5,12,22,.72) 0%,rgba(5,12,22,.5) 45%,rgba(5,12,22,.15) 70%,rgba(5,12,22,.6) 100%)}
 }
+
+/* quote: on phones the photo stays put and the text sits on its own layer, so nothing shimmers while scrolling */
+.quote blockquote{will-change:transform;transform:translateY(-50%) translateZ(0)}
+@media (max-width:760px){ .quote img{transform:none!important;top:0;height:100%} }
+/* olive-grove caption: soft dark halo behind the white words over the bright aerial photo */
+.clouds .cap{isolation:isolate}
+.clouds .cap::before{content:"";position:absolute;left:50%;top:50%;width:150vw;height:260%;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(6,16,28,.62),rgba(6,16,28,.34) 55%,rgba(6,16,28,0))}
 </style>
 
 <div class="chrome">
@@ -2130,6 +2137,8 @@ const isLightAt = y => {
     if (el.tagName === 'IMG' || el.tagName === 'CANVAS' || el.tagName === 'IFRAME') return false;
     const cs = getComputedStyle(el);
     if (cs.backgroundImage && cs.backgroundImage !== 'none' && cs.backgroundImage.includes('url(')) return false;
+    // photos that ignore the pointer (pointer-events:none) are skipped by elementsFromPoint, so look inside
+    for (const ph of el.querySelectorAll(':scope > .pinwrap > .ph img, :scope > .pinwrap > img, :scope > img, :scope > .ph img')){ const r = ph.getBoundingClientRect(); if (r.top <= y && r.bottom >= y && r.width) return false; }
     const m = cs.backgroundColor.match(/[\d.]+/g);
     if (m && (m[3] === undefined || +m[3] > .5)){ const [r,g,b] = m.map(Number); return (.2126*r + .7152*g + .0722*b) / 255 > .6; }
   }
