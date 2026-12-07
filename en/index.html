@@ -1249,7 +1249,7 @@ body .topnav .small{font-size:10.5px;letter-spacing:.22em}
 </footer>
 
 
-<nav class="bkbar" aria-label="Book"><a class="wa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp</a><a class="tel" href="tel:+306909484988"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 12l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>Call</a><a class="pri bk" href="#" target="_blank" rel="noopener">Book</a></nav>
+<nav class="bkbar" aria-label="Book"><a class="wa" href="viber://chat?number=%2B306932313188"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M12 2.8c-5 0-8.6 1.6-8.6 7.6 0 3.4 1.1 5.6 3.3 6.8v3.6l3.1-2.8c.7.1 1.4.1 2.2.1 5 0 8.6-1.6 8.6-7.7S17 2.8 12 2.8z"/><path fill="currentColor" d="M9.3 7.2c.3 0 .5.2.6.4l.6 1.4c.1.3 0 .5-.2.7l-.4.4c.4 1 1.2 1.8 2.2 2.3l.4-.4c.2-.2.5-.3.7-.2l1.4.6c.3.1.4.4.4.7-.1.9-.9 1.5-1.8 1.4-2.6-.4-4.6-2.4-5-5-.1-.9.5-1.7 1.4-1.8h-.3z"/></svg>Viber</a><a class="tel" href="tel:+306909484988"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 12l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>Call</a><a class="pri bk" href="#" target="_blank" rel="noopener">Book</a></nav>
 <div class="scue" aria-hidden="true"><span>Scroll down</span><i></i></div>
 <div class="sprog" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="16" pathLength="1"/><circle class="f" cx="18" cy="18" r="16" pathLength="1"/></svg><b>0</b></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -1817,9 +1817,9 @@ async function copyText(b, txt){
   setTimeout(() => b.textContent = was, 2400);
 }
 window.__open = slug => goProp(PAGE[slug]);
-// 4 · booking bar: WhatsApp with the residence named, a call, and the residence's Booking.com page
+// 4 · booking bar: Viber chat, a call, and the residence's Booking.com page
 const bkEl = document.querySelector('.bkbar');
-function bkSet(p){ bkEl.querySelector('.wa').href = 'https://wa.me/306909484988?text=' + encodeURIComponent('Hello! I am interested in ' + p.full + '.'); bkEl.querySelector('.bk').href = p.booking; }
+function bkSet(p){ bkEl.querySelector('.bk').href = p.booking; }
 // 5 · live weather, island time and sunset (Open-Meteo, no key), cached for 20 minutes
 const WXT = c => c === 0 ? ['☀','Sunny'] : c <= 2 ? ['⛅','Partly cloudy'] : c === 3 ? ['☁','Cloudy'] : c <= 48 ? ['≋','Fog'] : c <= 67 || (c >= 80 && c <= 82) ? ['☂','Rain'] : c <= 77 || c <= 86 ? ['❄','Snow'] : ['↯','Storm'];
 const athens = d => new Intl.DateTimeFormat('el-GR', { hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Europe/Athens' }).format(d);

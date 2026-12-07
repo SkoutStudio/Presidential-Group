@@ -23,8 +23,8 @@ a{color:inherit}
 .btn:hover{background:var(--gold-soft);transform:translateY(-1px)}
 .btn.o{background:transparent;color:var(--white);border:1px solid rgba(251,248,242,.5)}
 .btn.o:hover{background:rgba(251,248,242,.1)}
-.btn.wa{background:#1f7a4d;color:#fff}
-.btn.wa:hover{background:#25925c}
+.btn.wa{background:#665cac;color:#fff}
+.btn.wa:hover{background:#7360f2}
 .bar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px max(5vw,16px);color:var(--white)}
 .bar .logo{font-family:var(--display);font-stretch:62.5%;text-transform:uppercase;font-size:21px;letter-spacing:.06em;text-decoration:none}
 .bar .btn{padding:12px 18px;font-size:10px}
@@ -149,7 +149,7 @@ def page(seo, cfg, site, base_path, noindex_site):
         tracking += (f'<script async src="https://www.googletagmanager.com/gtag/js?id={g}"></script>'
                      f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{g}');</script>")
     robots = "noindex, nofollow" if noindex_site else "noindex, follow"
-    js_cfg = json.dumps({"wa": cfg["whatsapp"].replace(" ", "").replace("+", ""), "email": cfg.get("email", ""),
+    js_cfg = json.dumps({"vb": cfg["viber"].replace(" ", "").replace("+", ""), "email": cfg.get("email", ""),
                          "code": cfg["code"], "name": p["name"], "big": json.loads(big)}, ensure_ascii=False)
 
     return f"""<!doctype html>
@@ -243,7 +243,7 @@ def page(seo, cfg, site, base_path, noindex_site):
 <label class="full">Τηλέφωνο<input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
 <label class="full">Κάτι που θέλετε να γνωρίζουμε<textarea name="msg" placeholder="π.χ. επέτειος, ώρα άφιξης, μεταφορά από το αεροδρόμιο"></textarea></label>
 <div class="err full" id="err" role="alert"></div>
-<button class="btn wa full" type="submit">Αποστολή μέσω WhatsApp</button>
+<button class="btn wa full" type="submit">Αποστολή μέσω Viber</button>
 {mail_btn}
 <p class="fine full">Δεν γίνεται χρέωση. Η κράτηση επιβεβαιώνεται μόνο αφού συμφωνήσουμε.</p>
 </form>
@@ -297,9 +297,11 @@ function send(via){{
   track('lead', {{ content_name: C.name, nights: nights(), via }});
   const m = message();
   if (via === 'email') location.href = 'mailto:' + C.email + '?subject=' + encodeURIComponent('Διαθεσιμότητα ' + C.name + ' · ' + C.code) + '&body=' + encodeURIComponent(m);
-  else window.open('https://wa.me/' + C.wa + '?text=' + encodeURIComponent(m), '_blank', 'noopener');
+  else {{ // Viber cannot prefill a message to a number: copy it, then open the chat
+    const go = () => {{ err.textContent = 'Το μήνυμα αντιγράφηκε: επικολλήστε το στη συνομιλία Viber που ανοίγει.'; location.href = 'viber://chat?number=%2B' + C.vb; }};
+    navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(m).then(go, go) : go(); }}
 }}
-f.addEventListener('submit', ev => {{ ev.preventDefault(); send('whatsapp'); }});
+f.addEventListener('submit', ev => {{ ev.preventDefault(); send('viber'); }});
 const vm = document.getElementById('viaMail'); if (vm) vm.addEventListener('click', () => send('email'));
 
 // gallery viewer
