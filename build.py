@@ -99,7 +99,7 @@ def jsonld(seo, site, slug=None, lang="el"):
                         "addressLocality": p["locality"], "addressRegion": p["region"],
                         "postalCode": p["postal"], "addressCountry": "GR"},
             "geo": {"@type": "GeoCoordinates", "latitude": p["lat"], "longitude": p["lon"]},
-            "hasMap": f"https://www.google.com/maps/search/?api=1&query={p['lat']},{p['lon']}",
+            "hasMap": p.get("map") or f"https://www.google.com/maps/search/?api=1&query={p['lat']},{p['lon']}",
             "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": a, "value": True}
                                for a in p["amenities"]],
             "sameAs": [p["booking"]],

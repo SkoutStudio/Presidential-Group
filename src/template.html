@@ -355,6 +355,9 @@ body.locked .map-head,.map-ui.zoom .map-head{opacity:0}
 .leaders{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .leaders line{stroke:rgba(231,211,164,.8);stroke-width:1}
 .leaders circle{fill:var(--gold-soft)}
+.leaders .gp{stroke:#0b1f36;stroke-width:1.5;paint-order:stroke}
+.leaders .ring{fill:none;stroke:var(--gold-soft);stroke-width:1.2;transform-box:fill-box;transform-origin:center;animation:pinring 2.6s cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes pinring{0%{transform:scale(1);opacity:.9}100%{transform:scale(4.2);opacity:0}}
 .pin{transform:translate(-50%,-50%);padding:6px;text-decoration:none;color:var(--white)}
 .pin .head{width:42px;height:42px;border-radius:50%;transform:none;font-family:var(--display);font-size:20px;color:var(--navy);display:grid;place-items:center;border:2px solid rgba(255,255,255,.85)}
 .pin:hover .head,.pin:focus-visible .head,.pin.hl .head{transform:scale(1.14);background:var(--gold-soft)}
@@ -1148,9 +1151,10 @@ const seg = (p,a,b) => clamp((p-a)/(b-a));
 const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
 const lerp = (a,b,t) => a + (b-a)*t;
 
+const gmLink = p => p.cid ? `https://maps.google.com/?cid=${p.cid}` : `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
 const PROPS = [
   { id:'presidential-lemnos-villas', score:'9,0', booking:'https://www.booking.com/Share-Cee8HQ6', slug:'lemnos-residences', n:'1', island:'lemnos', name:'Lemnos Residences', full:'Presidential Lemnos Residences', t1:'Lemnos', t2:'Residences',
-    loc:'Πλατύ · Λήμνος', town:'Πλατύ', islandName:'Λήμνος', from:'τη Μύρινα', lon:25.077878, lat:39.861615,
+    loc:'Πλατύ · Λήμνος', town:'Πλατύ', islandName:'Λήμνος', from:'τη Μύρινα', lon:25.077878, lat:39.861615, gq:'Presidential Lemnos Villas, Platy 814 00, Lemnos', cid:'11955199309918488377',
     short:'Πέτρινες βίλες με infinity πισίνες στο ηλιοβασίλεμα.',
     lead:'Πέτρινες βίλες πάνω από το Πλατύ, με ιδιωτικές infinity πισίνες που κοιτάζουν κατευθείαν στο ηλιοβασίλεμα του Αιγαίου.',
     quote:'Η πισίνα ανάβει, ο ήλιος σβήνει στη θάλασσα και το νησί ησυχάζει',
@@ -1370,7 +1374,8 @@ function buildOverlay(){
   overlay.append(leaders, labels.lemnos, labels.lesvos);
   PROPS.forEach(p => {
     p.line = document.createElementNS('http://www.w3.org/2000/svg', 'line'); leaders.appendChild(p.line);
-    p.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); p.dot.setAttribute('r', 4); leaders.appendChild(p.dot);
+    p.ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); p.ring.setAttribute('r', 4); p.ring.setAttribute('class', 'ring'); leaders.appendChild(p.ring);
+    p.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); p.dot.setAttribute('r', 3.5); p.dot.setAttribute('class', 'gp'); leaders.appendChild(p.dot);
     const el = document.createElement('a'); el.href = propHref(p.slug); el.className = 'pin'; el.setAttribute('aria-label', p.full + ', ' + p.loc);
     el.innerHTML = `<span class="head"><i class="n">${p.n}</i><svg class="em" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 9c6-6 12-6 18 0s12 6 18 0M2 17c6-6 12-6 18 0s12 6 18 0" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
       <span class="tag"><span class="th"><img ${rs(A.IMG[p.hero], RS_THUMB)} alt=""></span><span class="tx"><i class="rn">${ROMAN[p.n]}</i><b>${p.name}</b><small>${p.town} · ${p.islandName}</small></span></span>`;
@@ -1412,8 +1417,8 @@ function placeOverlay(){
     p.el.style.left = o.hx+'px'; p.el.style.top = o.hy+'px'; p.el.style.opacity = o.vis ? 1 : 0; p.el.style.visibility = o.vis ? 'visible' : 'hidden';
     p.el.classList.toggle('left', o.side === 'left'); p.el.classList.toggle('right', o.side !== 'left');
     p.line.setAttribute('x1', o.gx); p.line.setAttribute('y1', o.gy); p.line.setAttribute('x2', o.hx); p.line.setAttribute('y2', o.hy);
-    p.dot.setAttribute('cx', o.gx); p.dot.setAttribute('cy', o.gy);
-    p.line.style.opacity = p.dot.style.opacity = o.vis ? 1 : 0; });
+    p.dot.setAttribute('cx', o.gx); p.dot.setAttribute('cy', o.gy); p.ring.setAttribute('cx', o.gx); p.ring.setAttribute('cy', o.gy);
+    p.line.style.opacity = p.dot.style.opacity = p.ring.style.opacity = o.vis ? 1 : 0; });
 }
 const navBtns = [...document.querySelectorAll('.islands-nav button')], mapui = document.getElementById('mapui');
 document.getElementById('legend').innerHTML = '<span class="lg-h">Οι κατοικίες</span>' + PROPS.map(p => `<a href="${propHref(p.slug)}" data-slug="${p.slug}"><span class="th"><img ${rs(A.IMG[p.hero], RS_THUMB)} loading="lazy" alt=""></span><i class="n">0${p.n}</i><i class="rn">${ROMAN[p.n]}</i><span class="tx"><b>${p.name}</b><small>${p.loc}</small></span><span class="dots"></span><span class="isl">${p.islandName}</span></a>`).join('');
@@ -1514,13 +1519,13 @@ function renderProp(p){
   <section class="p-loc" id="location">
     <div class="pl-map" role="img" aria-label="Η θέση της κατοικίας στη ${p.islandName}">
       <div class="pl-tex" style="background-image:url(${HF[p.island+'_tex']});width:${T.z*100}%;height:${T.z*80}%;left:${50 - T.u*T.z*100}%;top:${50 - T.v*T.z*80}%;transform-origin:${T.u*100}% ${T.v*100}%"></div>
-      <iframe class="pl-gmap" src="https://maps.google.com/maps?q=${p.lat},${p.lon}&t=k&z=16&hl=el&output=embed" loading="lazy" tabindex="-1" title="Δορυφορικός χάρτης: ${p.full}" referrerpolicy="no-referrer-when-downgrade"></iframe>
-      <a class="pl-open" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener" aria-label="Άνοιγμα στο Google Maps"></a><span class="pl-lbl">${p.name}<small>${p.town} · ${p.islandName}</small></span>
+      <iframe class="pl-gmap" src="https://maps.google.com/maps?q=${p.gq ? encodeURIComponent(p.gq) : p.lat+','+p.lon}&t=k&z=16&hl=el&output=embed" loading="lazy" tabindex="-1" title="Δορυφορικός χάρτης: ${p.full}" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <a class="pl-open" href="${gmLink(p)}" target="_blank" rel="noopener" aria-label="Άνοιγμα στο Google Maps"></a><span class="pl-lbl">${p.name}<small>${p.town} · ${p.islandName}</small></span>
     </div>
     <div class="pl-copy"><span class="lbl">Τοποθεσία</span><h2 class="d" data-rise>${p.town},<br>${p.islandName}</h2><p>${p.locText}</p>
       <div class="sect">Αποστάσεις από ${p.from}</div>
       <ul class="pl-dist">${p.dist.map(([a,b]) => `<li><span>${a}</span><i></i><b>${b}</b></li>`).join('')}</ul>
-      <a class="pill" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Οδηγίες στο Google Maps</a> <a class="pill" href="#map">Δες τον 3D χάρτη</a></div>
+      <a class="pill" href="${gmLink(p)}" target="_blank" rel="noopener">Οδηγίες στο Google Maps</a> <a class="pill" href="#map">Δες τον 3D χάρτη</a></div>
   </section>
 
   <section class="grow" id="book" data-scene="grow"><div class="pinwrap">
