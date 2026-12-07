@@ -963,6 +963,26 @@ body .topnav .small{font-size:10.5px;letter-spacing:.22em}
   .bkbar a svg{width:14px;height:14px}
   .tabs button,.coast .tabs button{font-size:11px;letter-spacing:.16em}
 }
+
+/* amenities v2: glass panel, line icons, cumulative reveal */
+.amen{position:absolute;right:max(7vw,16px);left:auto;top:50%;transform:translateY(-50%);z-index:1;display:block;width:min(520px,44vw);padding:26px 28px 10px;background:rgba(8,16,28,.42);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);border:1px solid rgba(201,164,95,.28);border-radius:4px}
+.amen .am-h{display:flex;justify-content:space-between;align-items:baseline;font:700 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:#fff}
+.amen .am-h b{font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:0;color:var(--gold-soft)}
+.amen .vbar{display:block;width:auto;height:1px;margin:16px 0 6px;background:rgba(255,255,255,.18);position:relative}
+.amen .vbar i{position:absolute;left:0;top:0;height:1px;width:var(--h,0%);background:var(--gold-soft)}
+.amen ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 22px;margin:0;padding:0}
+.amen li,.p-feat .amen li{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid rgba(255,255,255,.1);font:400 15px/1.35 var(--sans);font-stretch:100%;text-transform:none;letter-spacing:.01em;color:#fff;opacity:.28;transform:translateY(6px);transition:opacity .6s,transform .6s;text-shadow:none}
+.amen li:first-child{font:400 15px/1.35 var(--sans);letter-spacing:.01em;margin:0}
+.amen li.on{opacity:1;transform:none}
+.amen li:nth-last-child(-n+2){border-bottom:0}
+.amen svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--gold-soft);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:760px){
+  .amen{left:16px;right:16px;width:auto;top:calc(88px + env(safe-area-inset-top,0px));transform:none;padding:18px 18px 4px}
+  .amen ul{gap:0 14px}
+  .amen li,.p-feat .amen li,.amen li:first-child{font-size:13px;gap:10px;padding:12px 0;line-height:1.3}
+  .amen svg{width:24px;height:24px}
+  .amen .am-h{font-size:10px}.amen .am-h b{font-size:18px}
+}
 </style>
 
 <div class="chrome">
@@ -1268,7 +1288,7 @@ const PROPS = [
     lead:'Πέτρινες βίλες πάνω από το Πλατύ, με ιδιωτικές infinity πισίνες που κοιτάζουν κατευθείαν στο ηλιοβασίλεμα του Αιγαίου.',
     quote:'Η πισίνα ανάβει, ο ήλιος σβήνει στη θάλασσα και το νησί ησυχάζει',
     locText:'Στην πλαγιά πάνω από την αμμουδιά του Πλατύ, τρία χιλιόμετρα από τη Μύρινα, με θέα στα δυτικά, εκεί που δύει ο ήλιος.',
-    feats:['Ιδιωτική infinity πισίνα','Θέα στο ηλιοβασίλεμα','Πέτρινη αρχιτεκτονική','Μαρμάρινα μπάνια','Πλήρως εξοπλισμένη κουζίνα','Βεράντα με lounge'],
+    fi:['pool','sunset','stone','bath','kitchen','lounge'], feats:['Ιδιωτική infinity πισίνα','Θέα στο ηλιοβασίλεμα','Πέτρινη αρχιτεκτονική','Μαρμάρινα μπάνια','Πλήρως εξοπλισμένη κουζίνα','Βεράντα με lounge'],
     facts:[['Νησί','Λήμνος'],['Περιοχή','Πλατύ'],['Από Μύρινα','3 χλμ'],['Αεροδρόμιο','18 χλμ']], featImg:11, bookImg:9,
     dist:[['Μύρινα','3 χλμ'],['Κάσπακας','5,5 χλμ'],['Θάνος','6 χλμ'],['Αεροδρόμιο','18 χλμ'],['Μούδρος','30 χλμ'],['Ηφαιστεία','38,5 χλμ']] },
   { id:'sotiris-hotel', score:'9,2', booking:'https://www.booking.com/hotel/gr/sotiris-limnos.html', slug:'sotiris-hotel', n:'2', island:'lemnos', name:'Sotiris Hotel', full:'Sotiris Hotel Apartments', t1:'Sotiris', t2:'Hotel',
@@ -1277,7 +1297,7 @@ const PROPS = [
     lead:'Στούντιο και σουίτες μέσα σε κήπο, 150 μέτρα από την αμμουδιά στα Ρηχά Νερά και λίγα βήματα από το κέντρο της Μύρινας, με θέα στο φωτισμένο κάστρο.',
     quote:'Το βράδυ το κάστρο της Μύρινας φωτίζεται ακριβώς απέναντι από το μπαλκόνι σου',
     locText:'Στη Μύρινα, την πρωτεύουσα της Λήμνου, στη διεύθυνση Λύσης Κύπρου 3, δίπλα σε πευκόδασος. Η παραλία Ρηχά Νερά είναι στα 150 μέτρα και ο Ρωμέικος Γιαλός με τις ταβέρνες σε δέκα λεπτά με τα πόδια.',
-    feats:['Παραλία στα 150 μ.','Κήπος με φοίνικες','Ρεσεψιόν & lounge','Θέα στο κάστρο','Σουίτες & στούντιο','Μπαλκόνι σε κάθε δωμάτιο'],
+    fi:['beach','palm','bell','castle','bed','balcony'], feats:['Παραλία στα 150 μ.','Κήπος με φοίνικες','Ρεσεψιόν & lounge','Θέα στο κάστρο','Σουίτες & στούντιο','Μπαλκόνι σε κάθε δωμάτιο'],
     facts:[['Περιοχή','Μύρινα'],['Διεύθυνση','Λύσης Κύπρου 3'],['Παραλία','150 μ.'],['Αεροδρόμιο','18 χλμ']], featImg:8, bookImg:0,
     dist:[['Ρηχά Νερά','150 μ.'],['Κέντρο Μύρινας','350 μ.'],['Λιμάνι','1,8 χλμ'],['Πλατύ','3 χλμ'],['Αεροδρόμιο','18 χλμ'],['Μούδρος','30 χλμ'],['Ηφαιστεία','38,5 χλμ']] },
   { id:'presidential-beach-villa', score:'10', booking:'https://www.booking.com/Share-n74eLa', slug:'beach-villa', n:'3', island:'lesvos', name:'Beach Villa', full:'Presidential Beach Villa', t1:'Beach', t2:'Villa',
@@ -1286,7 +1306,7 @@ const PROPS = [
     lead:'Σύγχρονη βίλα μέσα σε αιωνόβιο ελαιώνα, ακριβώς πάνω στη θάλασσα, με infinity πισίνα που σμίγει με τον ορίζοντα.',
     quote:'Από την πισίνα στη θάλασσα, μέσα από τα αιωνόβια ελαιόδεντρα',
     locText:'Στην ανατολική ακτή του Κόλπου της Γέρας, κοντά στη Μυτιλήνη, μέσα σε ελαιώνα που κατεβαίνει ως το νερό, με θέα στον κόλπο και τα βουνά απέναντι.',
-    feats:['Infinity πισίνα με θέα','Πρόσβαση στη θάλασσα','Γυμναστήριο','Game room','Τραπεζαρία δίπλα στην πισίνα','Αιωνόβιος ελαιώνας'],
+    fi:['pool','sea','gym','game','dining','olive'], feats:['Infinity πισίνα με θέα','Πρόσβαση στη θάλασσα','Γυμναστήριο','Game room','Τραπεζαρία δίπλα στην πισίνα','Αιωνόβιος ελαιώνας'],
     facts:[['Νησί','Λέσβος'],['Περιοχή','Μυτιλήνη'],['Θάλασσα','Μπροστά'],['Αεροδρόμιο','11 χλμ']], featImg:1, bookImg:2,
     dist:[['Αεροδρόμιο','11 χλμ'],['Μονή Αγ. Ραφαήλ','15 χλμ'],['Μανταμάδος','36 χλμ'],['Καλλονή','40 χλμ'],['Πλωμάρι','45 χλμ'],['Μόλυβος','62 χλμ']] },
   { id:'presidential-sea-view', score:'9,4', booking:'https://www.booking.com/Share-Mv20Mq', slug:'sea-view', n:'4', island:'lesvos', name:'Sea View', full:'Presidential Sea View', t1:'Sea', t2:'View',
@@ -1295,10 +1315,33 @@ const PROPS = [
     lead:'Φωτεινά, μινιμαλιστικά διαμερίσματα με τζαμαρίες από το πάτωμα ως το ταβάνι και θέα στον κόλπο μέσα από τα ελαιόδεντρα.',
     quote:'Το πρωινό σερβίρεται με θέα στον κόλπο, μέσα από τις τζαμαρίες',
     locText:'Λίγα λεπτά από τη Μυτιλήνη, ανάμεσα στα ελαιόδεντρα, με ανοιχτή θέα στον Κόλπο της Γέρας και εύκολη πρόσβαση στην πόλη και το αεροδρόμιο.',
-    feats:['Θέα στον κόλπο','Τζαμαρίες από πάτωμα ως ταβάνι','Πλήρως εξοπλισμένη κουζίνα','Κλιματισμός σε κάθε υπνοδωμάτιο','Μπαλκόνι','Δωρεάν ιδιωτικό πάρκινγκ'],
+    fi:['bay','window','kitchen','snow','balcony','parking'], feats:['Θέα στον κόλπο','Τζαμαρίες από πάτωμα ως ταβάνι','Πλήρως εξοπλισμένη κουζίνα','Κλιματισμός σε κάθε υπνοδωμάτιο','Μπαλκόνι','Δωρεάν ιδιωτικό πάρκινγκ'],
     facts:[['Νησί','Λέσβος'],['Περιοχή','Μυτιλήνη'],['Θέα','Κόλπος'],['Αεροδρόμιο','10 χλμ']], featImg:0, bookImg:8,
     dist:[['Αεροδρόμιο','10 χλμ'],['Μονή Αγ. Ραφαήλ','15 χλμ'],['Μανταμάδος','36 χλμ'],['Καλλονή','40 χλμ'],['Πλωμάρι','45 χλμ'],['Πέτρα','60 χλμ']] },
 ];
+const AMI = {
+  pool:'<path d="M3 22c3 0 3-2 6.5-2S13 22 16 22s3-2 6.5-2S26 22 29 22M3 27c3 0 3-2 6.5-2S13 27 16 27s3-2 6.5-2S26 27 29 27M10 17V6a2 2 0 0 1 4 0M20 17V6a2 2 0 0 1 4 0M10 10h10M10 14h10"/>',
+  sunset:'<path d="M4 24h24M8 28h16M9 24a7 7 0 0 1 14 0M16 6v4M6.5 10.5l2.8 2.8M25.5 10.5l-2.8 2.8M2 18h4M26 18h4"/>',
+  stone:'<path d="M4 8h24v18H4zM4 14h24M4 20h24M12 8v6M20 14v6M12 20v6M24 8v6M8 14v6M18 20v6"/>',
+  bath:'<path d="M4 16h24v3a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM8 16V7a3 3 0 0 1 6 0M10 25l-1 3M22 25l1 3"/>',
+  kitchen:'<path d="M6 13h20v4a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6zM3 13h3M26 13h3M12 9c0-2 2-2 2-4M18 9c0-2 2-2 2-4M10 27h12"/>',
+  lounge:'<path d="M5 20l5-9h4l-3 9M5 20h22M8 20v6M24 20v6M17 14h8l2 6"/>',
+  beach:'<path d="M16 6c-7 0-11 5-11 8h22c0-3-4-8-11-8zM16 14l4 12M3 27c3 0 3-1.5 6.5-1.5S13 27 16 27s3-1.5 6.5-1.5S26 27 29 27"/>',
+  palm:'<path d="M16 28c0-6 0-11-1-15M15 13c-2-4-7-5-10-3M15 13c1-4 6-6 10-4M15 13c-4-1-8 1-9 5M15 13c4-1 8 1 9 5M15 13c0-4-1-7-4-8"/>',
+  bell:'<path d="M6 22a10 10 0 0 1 20 0zM4 25h24M16 12V9M14 9h4"/>',
+  castle:'<path d="M6 28V12h4v3h3v-3h6v3h3v-3h4v16zM13 28v-5a3 3 0 0 1 6 0v5M6 12V8M26 12V8"/>',
+  bed:'<path d="M4 24V8M4 18h24v6M4 24h24M28 24v3M4 24v3M9 14a2 2 0 1 0 0-.1M14 18v-4h10a4 4 0 0 1 4 4"/>',
+  balcony:'<path d="M8 17V6h16v11M16 6v11M4 17h24M5 17v10M27 17v10M4 27h24M10 17v10M16 17v10M22 17v10"/>',
+  sea:'<path d="M3 24c3 0 3-2 6.5-2S13 24 16 24s3-2 6.5-2S26 24 29 24M10 22V10h8M18 10v5h6v6M24 21"/>',
+  gym:'<path d="M3 16h26M7 10v12M11 8v16M21 8v16M25 10v12"/>',
+  game:'<circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="5"/><path d="M16 5v3M16 24v3"/>',
+  dining:'<path d="M9 4v8a3 3 0 0 0 3 3v13M15 4v8a3 3 0 0 1-3 3M12 4v7M22 28V4c-3 2-4 6-4 10h4"/>',
+  olive:'<path d="M5 27C10 18 16 12 27 5M10 21c-3-1-5-4-4-7 3 0 5 3 4 7zM16 14c0-3 2-6 5-6 0 3-2 6-5 6zM15 19c3-1 7 0 8 3-3 1-7 0-8-3z"/>',
+  bay:'<path d="M3 21h26M3 25c3 0 3-1.5 6.5-1.5S13 25 16 25s3-1.5 6.5-1.5S26 25 29 25M3 21l6-8 5 5 4-6 11 9"/>',
+  window:'<path d="M7 4h18v24H7zM16 4v24M7 16h18M4 28h24"/>',
+  snow:'<path d="M16 3v26M4.7 9.5l22.6 13M4.7 22.5l22.6-13M12 5l4 3 4-3M12 27l4-3 4 3"/>',
+  parking:'<rect x="5" y="5" width="22" height="22" rx="4"/><path d="M12 23V10h5a4 4 0 0 1 0 8h-5"/>'
+};
 const EXP = {"presidential-lemnos-villas": [["bedroom", "Ξύπνημα πάνω από τη θάλασσα", "Υπνοδωμάτια με τζαμαρίες από άκρη σε άκρη, ώστε η πρώτη εικόνα της μέρας να είναι το Αιγαίο και τα βουνά του Πλατύ."], ["pool", "Η πισίνα είναι δική σου", "Κάθε βίλα έχει τη δική της infinity πισίνα. Το νερό σμίγει με τη θάλασσα στο βάθος, και το βράδυ ανάβει μπλε."], ["living-room", "Χώρος για όλη την παρέα", "Ενιαίο σαλόνι, τραπεζαρία και κουζίνα με μάρμαρο και ζεστό φως, για αργά πρωινά και μεγάλα τραπέζια."]], "sotiris-hotel": [["reception", "Η φιλοξενία της Μύρινας", "Ένα φωτεινό lounge υποδοχής και ανθρώπους που ξέρουν το νησί, για να ξεκινήσεις σωστά τις διακοπές σου."], ["bedroom", "Δωμάτια με θέα στο κάστρο", "Στούντιο με κουζινάκι και σουίτες με σαλόνι, όλα με μπαλκόνι πάνω από τον κήπο με τους φοίνικες."], ["view", "Η Μύρινα στα πόδια σου", "Η παραλία στα Ρηχά Νερά στα 150 μέτρα, το κάστρο, η αγορά και το λιμάνι σε λίγα λεπτά με τα πόδια."]], "presidential-beach-villa": [["pool", "Από την πισίνα στη θάλασσα", "Η infinity πισίνα κοιτάζει τον κόλπο και λίγα σκαλιά πιο κάτω ξεκινά το νερό."], ["living-room", "Φως από παντού", "Μεγάλοι ενιαίοι χώροι με τζαμαρίες, μάρμαρο και θέα στον ελαιώνα και τη θάλασσα."], ["game-room", "Για τα βράδια της παρέας", "Μπιλιάρδο, ping-pong, ποδοσφαιράκι και γυμναστήριο, μέσα στη βίλα."]], "presidential-sea-view": [["living-room", "Ο κόλπος στο σαλόνι σου", "Τζαμαρίες από το πάτωμα ως το ταβάνι φέρνουν τη θάλασσα και τα ελαιόδεντρα μέσα στο σπίτι."], ["bedroom", "Ήσυχες νύχτες", "Φωτεινά υπνοδωμάτια με απαλά χρώματα και θέα στο πράσινο."], ["kitchen", "Όλα όσα χρειάζεσαι", "Πλήρως εξοπλισμένη κουζίνα και τραπεζαρία, για να νιώθεις σαν στο σπίτι σου."]]};
 PROPS.forEach(p => { p.photos = A.GAL[p.id]; p.hero = A.HERO[p.id]; p.rich = A.RICH[p.id]; p.exp = EXP[p.id]; });
 const PAGE = Object.fromEntries(PROPS.map(p => [p.slug, p]));
@@ -1620,7 +1663,7 @@ function renderProp(p){
   </section>
   <section class="night p-feat" data-scene="pfeat"><div class="pinwrap">
     <img class="cover" ${rs(A.IMG[ph[p.featImg]])} alt="" data-file="${ph[p.featImg]}">
-    <div class="amen"><span class="vbar"><i></i></span><ul><li>Παροχές</li>${p.feats.map(f => `<li>${f}</li>`).join('')}</ul></div>
+    <div class="amen"><div class="am-h"><span>Παροχές</span><b>${String(p.feats.length).padStart(2,'0')}</b></div><span class="vbar"><i></i></span><ul>${p.feats.map((f,i) => `<li><svg viewBox="0 0 32 32" aria-hidden="true">${AMI[p.fi[i]]||''}</svg><span>${f}</span></li>`).join('')}</ul></div>
     <div class="q d"><span class="lbl">${p.full}</span>${p.quote}</div>
   </div></section>
 
@@ -1941,8 +1984,8 @@ const SCENES = {
     const n = tr.children.length, idx = Math.min(n-1, Math.round(k*(n-1)));
     el.querySelector('.pg-idx').textContent = String(idx+1).padStart(2,'0');
     const bar = el.querySelector('.pg-bar'); bar.style.width = (100/n)+'%'; bar.style.left = (k*(100 - 100/n))+'%'; },
-  pfeat(p, el){ const li = [...el.querySelectorAll('li')].slice(1), k = seg(p,.12,.88), idx = Math.min(li.length-1, Math.floor(k*li.length));
-    li.forEach((x,i) => x.classList.toggle('on', i === idx)); el.querySelector('.vbar i').style.setProperty('--h', (k*100)+'%');
+  pfeat(p, el){ const li = [...el.querySelectorAll('li')], k = seg(p,.08,.7), idx = Math.min(li.length-1, Math.floor(k*li.length));
+    li.forEach((x,i) => x.classList.toggle('on', i <= idx)); el.querySelector('.vbar i').style.setProperty('--h', (Math.min(1,k*1.15)*100)+'%');
     el.querySelector('.cover').style.setProperty('--s', String(1.12 - p*.1)); },
   grow(p, el){
     const k = ease(seg(p,.15,.7)), mob = innerWidth < 760;
