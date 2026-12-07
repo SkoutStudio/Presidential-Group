@@ -862,6 +862,44 @@ body.scrolled .sprog{opacity:.85}
 @keyframes scue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 .scue.on{opacity:.8;transform:translate(-50%,0)}
 @media (min-width:761px){.scue{bottom:14px;font-size:9px}.hero .circ{bottom:calc(5vh + 34px + env(safe-area-inset-bottom,0px))}}
+/* 4 · booking bar on residence pages, phones: a slim glass pill in the site's small-caps voice */
+.bkbar{display:none}
+@media (max-width:760px){
+  .bkbar{display:flex;align-items:stretch;position:fixed;left:max(16px, env(safe-area-inset-left,0px));right:max(16px, env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:42;height:46px;border-radius:999px;background:rgba(11,31,54,.66);border:1px solid rgba(231,211,164,.28);backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15);box-shadow:0 10px 30px rgba(6,16,28,.22);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+  body.bk-on .bkbar{opacity:1;transform:none;pointer-events:auto}
+  .bkbar a{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;color:rgba(255,255,255,.9);text-decoration:none;font-size:8.5px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;transition:color .3s}
+  .bkbar a + a{border-left:1px solid rgba(231,211,164,.2)}
+  .bkbar a svg{width:12px;height:12px;flex:none;opacity:.8}
+  .bkbar a.pri{color:var(--gold-soft)}
+  .bkbar a.pri::after{content:"→";font-size:12px;letter-spacing:0;margin-left:2px;transition:transform .3s}
+  .bkbar a:active{color:var(--gold-soft)}
+  body.bk-on .sprog{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  body.bk-on .scue{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
+/* 5 · the island right now, in the location section: one large temperature and three quiet lines */
+.pl-wx{display:none;max-width:460px}
+.pl-wx.on{display:block;animation:wxin 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes wxin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pl-wx .w{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:26px}
+.pl-wx .t{font-family:var(--display);font-stretch:62.5%;font-weight:400;font-size:clamp(64px,7vw,96px);line-height:.8;color:var(--ink);font-variant-numeric:tabular-nums}
+.pl-wx .t sup{font-size:.42em;vertical-align:top;margin-left:2px;color:var(--muted)}
+.pl-wx .pl-dist li{padding:8px 0;font-size:13px}
+.pl-wx .pl-dist b{font-size:20px}
+/* 6 · guest ratings: a slow hairline ticker of the real Booking.com scores */
+.rates{position:relative;z-index:2;background:var(--mist);color:var(--ink);padding:26px 0 30px;overflow:hidden}
+.rates::before,.rates::after{content:"";position:absolute;left:max(7vw,16px);right:max(7vw,16px);height:1px;background:rgba(15,34,56,.14)}
+.rates::before{top:0}.rates::after{bottom:0}
+.rates .lbl{display:block;text-align:center;color:var(--muted);margin-bottom:18px}
+.rates .belt{display:flex;align-items:baseline;width:max-content;animation:belt 60s linear infinite}
+.rates:hover .belt{animation-play-state:paused}
+.rates a{display:flex;align-items:baseline;gap:12px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.rates a::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);margin:0 34px 0 22px;align-self:center;opacity:.7}
+.rates a b{font-family:var(--display);font-stretch:62.5%;font-weight:400;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.rates a b small{font-family:var(--sans);font-stretch:normal;font-size:9px;letter-spacing:.2em;color:var(--muted);font-weight:700;margin-left:3px}
+.rates a strong{font-size:9px;letter-spacing:.3em;text-transform:uppercase;font-weight:700}
+.rates a span{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);font-weight:700}
+@keyframes belt{to{transform:translate3d(-50%,0,0)}}
+@media (max-width:760px){.rates a b{font-size:32px}.rates a::after{margin:0 26px 0 18px}.rates .belt{animation-duration:46s}}
 @media (min-width:761px){.sprog{right:28px;bottom:28px;width:38px;height:38px}.sprog b{font-size:9px}}
 /* phones: title at the very top, logo row under it, small day/night switch bottom left,
    and the tagline slowly coming into focus under the title */
@@ -1003,6 +1041,9 @@ body.scrolled .sprog{opacity:.85}
   <div class="drag lbl">Swipe for more</div>
 </section>
 
+<!-- guest ratings, the real Booking.com scores of each residence -->
+<section class="rates" aria-label="Guest ratings on Booking.com"><span class="lbl">Our guests on Booking.com</span><div class="belt" id="rateBelt"></div></section>
+
 <!-- 8 · statement -->
 <section class="statement" data-scene="statement">
   <div class="vline"></div>
@@ -1125,6 +1166,7 @@ body.scrolled .sprog{opacity:.85}
       <a class="pl-open" href="https://maps.google.com/?cid=13808049192908334982" target="_blank" rel="noopener" aria-label="Open in Google Maps"></a><span class="pl-lbl">Sea View<small>Mytilene · Lesvos</small></span>
     </div>
     <div class="pl-copy"><span class="lbl">Location</span><h2 class="d" data-rise>Mytilene,<br>Lesvos</h2><p>A few minutes from Mytilene among the olive trees, with open views over the Gulf of Gera and easy access to the town and the airport.</p>
+      <div class="pl-wx" data-lat="39.080262" data-lon="26.532428" data-isl="Lesvos"></div>
       <div class="sect">Distances from Mytilene</div>
       <ul class="pl-dist"><li><span>Airport</span><i></i><b>10 km</b></li><li><span>St Raphael Monastery</span><i></i><b>15 km</b></li><li><span>Mantamados</span><i></i><b>36 km</b></li><li><span>Kalloni</span><i></i><b>40 km</b></li><li><span>Plomari</span><i></i><b>45 km</b></li><li><span>Petra</span><i></i><b>60 km</b></li></ul>
       <a class="pill" href="https://maps.google.com/?cid=13808049192908334982" target="_blank" rel="noopener">Directions in Google Maps</a> <a class="pill" href="#map">See the 3D map</a></div>
@@ -1167,6 +1209,7 @@ body.scrolled .sprog{opacity:.85}
 </footer>
 
 
+<nav class="bkbar" aria-label="Book"><a class="wa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp</a><a class="tel" href="tel:+306909484988"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 12l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>Call</a><a class="pri bk" href="#" target="_blank" rel="noopener">Book</a></nav>
 <div class="scue" aria-hidden="true"><span>Scroll down</span><i></i></div>
 <div class="sprog" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="16" pathLength="1"/><circle class="f" cx="18" cy="18" r="16" pathLength="1"/></svg><b>0</b></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -1627,6 +1670,7 @@ function renderProp(p){
       <a class="pl-open" href="${gmLink(p)}" target="_blank" rel="noopener" aria-label="Open in Google Maps"></a><span class="pl-lbl">${p.name}<small>${p.town} · ${p.islandName}</small></span>
     </div>
     <div class="pl-copy"><span class="lbl">Location</span><h2 class="d" data-rise>${p.town},<br>${p.islandName}</h2><p>${p.locText}</p>
+      <div class="pl-wx" data-lat="${p.lat}" data-lon="${p.lon}" data-isl="${p.islandName}"></div>
       <div class="sect">Distances from ${p.from}</div>
       <ul class="pl-dist">${p.dist.map(([a,b]) => `<li><span>${a}</span><i></i><b>${b}</b></li>`).join('')}</ul>
       <a class="pill" href="${gmLink(p)}" target="_blank" rel="noopener">Directions in Google Maps</a> <a class="pill" href="#map">See the 3D map</a></div>
@@ -1711,6 +1755,7 @@ function wireRooms(p){
 let PF = [];
 function showProp(p){
   homeEl.hidden = true; propEl.hidden = false; propEl.innerHTML = renderProp(p); warmSoon();
+  bkSet(p); wxFill(propEl.querySelector('.pl-wx'));
   setMeta(p.slug);
   const f = document.getElementById('pfill'); f.innerHTML = f.textContent.split(' ').map(w => `<span>${w}</span>`).join(' '); PF = [...f.querySelectorAll('span')];
   propEl.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copyText(b, b.dataset.copy));
@@ -1726,6 +1771,33 @@ async function copyText(b, txt){
   setTimeout(() => b.textContent = was, 2400);
 }
 window.__open = slug => goProp(PAGE[slug]);
+// 4 · booking bar: WhatsApp with the residence named, a call, and the residence's Booking.com page
+const bkEl = document.querySelector('.bkbar');
+function bkSet(p){ bkEl.querySelector('.wa').href = 'https://wa.me/306909484988?text=' + encodeURIComponent('Hello! I am interested in ' + p.full + '.'); bkEl.querySelector('.bk').href = p.booking; }
+// 5 · live weather, island time and sunset (Open-Meteo, no key), cached for 20 minutes
+const WXT = c => c === 0 ? ['☀','Sunny'] : c <= 2 ? ['⛅','Partly cloudy'] : c === 3 ? ['☁','Cloudy'] : c <= 48 ? ['≋','Fog'] : c <= 67 || (c >= 80 && c <= 82) ? ['☂','Rain'] : c <= 77 || c <= 86 ? ['❄','Snow'] : ['↯','Storm'];
+const athens = d => new Intl.DateTimeFormat('el-GR', { hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Europe/Athens' }).format(d);
+let wxClock = 0;
+async function wxFill(el){
+  if (!el) return; clearInterval(wxClock);
+  const key = 'wx:' + el.dataset.lat + ',' + el.dataset.lon; let d = null;
+  try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < 12e5) d = c.d; } catch(e) {}
+  if (!d) try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${el.dataset.lat}&longitude=${el.dataset.lon}&current=temperature_2m,weather_code,is_day&daily=sunset&timezone=Europe%2FAthens&forecast_days=1`);
+    if (!r.ok) return; d = await r.json(); try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch(e) {}
+  } catch(e) { return; }
+  if (!el.isConnected || !d.current) return;
+  let [ic, word] = WXT(d.current.weather_code); if (ic === '☀' && !d.current.is_day) ic = '☾';
+  const sun = (d.daily && d.daily.sunset && d.daily.sunset[0] || '').slice(11, 16);
+  const row = (k, v) => `<li><span>${k}</span><i></i><b>${v}</b></li>`;
+  const draw = () => { el.innerHTML = `<div class="sect">${el.dataset.isl}, right now</div><div class="w"><div class="t">${Math.round(d.current.temperature_2m)}<sup>°C</sup></div><ul class="pl-dist">${row('Weather', word)}${row('Local time', athens(new Date()))}${sun ? row('Sunset', sun) : ''}</ul></div>`; };
+  draw(); el.classList.add('on'); wxClock = setInterval(() => el.isConnected ? draw() : clearInterval(wxClock), 30000);
+}
+// 6 · ratings band: the real Booking.com score of each residence, looping
+(() => { const belt = document.getElementById('rateBelt'); if (!belt) return;
+  const one = PROPS.slice().sort((a,b) => parseFloat(b.score.replace(',','.')) - parseFloat(a.score.replace(',','.'))).map(q => `<a href="${q.booking}" target="_blank" rel="noopener"><b>${q.score}<small>/10</small></b><strong>${q.full}</strong><span>${scoreWord(q.score)} · ${q.islandName}</span></a>`).join('');
+  belt.innerHTML = one + one.replace(/<a /g, '<a aria-hidden="true" tabindex="-1" ');
+})();
 
 /* ---------- word fill ---------- */
 ['fill1','fill2'].forEach(id => { const el = document.getElementById(id); el.innerHTML = el.textContent.split(' ').map(w => `<span>${w}</span>`).join(' '); });
@@ -2014,6 +2086,9 @@ function frame(){
   const vh = innerHeight;
   placeChrome();
   document.body.classList.toggle('scrolled', scrollY > innerHeight*.5 || homeEl.hidden && scrollY > 40);
+  { const bk = propEl && !propEl.hidden && homeEl.hidden && scrollY > innerHeight*.6 && !document.body.classList.contains('locked');
+    const bookEl = bk && document.getElementById('book'), inBook = bookEl && bookEl.getBoundingClientRect().top < innerHeight*.4 && bookEl.getBoundingClientRect().bottom > innerHeight*.6;
+    document.body.classList.toggle('bk-on', !!bk && !inBook); }
   scueSync();
   { const H = document.documentElement.scrollHeight - innerHeight, k = H > 0 ? clamp(scrollY / H) : 0; sprogF.style.strokeDashoffset = 1 - k; sprogN.textContent = Math.round(k*100); }
   document.body.classList.toggle('at-hero', !homeEl.hidden && scrollY < innerHeight*.35);
