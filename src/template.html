@@ -648,18 +648,17 @@ footer .copy-btn{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;fo
 .f-sub{margin-top:14px;font-size:13px;color:var(--pale)}
 .f-sub .num{color:var(--white);font-variant-numeric:tabular-nums;user-select:all}
 .f-lead .pill{margin-top:30px}
-.f-ct{list-style:none;margin:0;padding:0;max-width:460px;border-top:1px solid rgba(231,211,164,.18)}
-.f-ct li{display:flex;align-items:baseline;gap:18px;padding:15px 0;border-bottom:1px solid rgba(231,211,164,.18)}
-.f-ct .k{flex:0 0 92px;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;font-weight:700;color:var(--gold)}
-.f-ct .v{font-family:var(--display);font-stretch:62.5%;font-size:clamp(24px,2vw,30px);line-height:1;font-variant-numeric:tabular-nums;color:var(--white);text-decoration:none;letter-spacing:.02em;transition:color .3s}
-.f-ct .v:hover{color:var(--gold-soft)}
-.f-ct .copy-btn{margin-left:auto;opacity:.55;transition:opacity .3s}
-.f-ct .copy-btn:hover{opacity:1}
-.f-book .lbl{margin-top:34px}
-footer .f-book>div{gap:4px 22px}
-footer .f-book .pill{border:0;border-bottom:1px solid rgba(231,211,164,.35);border-radius:0;padding:4px 0;font-size:10px;letter-spacing:.24em;background:none}
-footer .f-book .pill::after{content:" ↗";color:var(--gold)}
-footer .f-book .pill:hover{background:none;color:var(--gold-soft);border-color:var(--gold-soft)}
+.f-ct{list-style:none;margin:0;padding:0;max-width:400px}
+.f-ct li{display:flex;align-items:baseline;gap:12px;padding:7px 0;font-size:13px;color:var(--pale)}
+.f-ct i{flex:1;border-bottom:1px dotted rgba(231,211,164,.35);transform:translateY(-4px)}
+.f-ct a{font-family:var(--display);font-stretch:62.5%;font-size:24px;line-height:1;font-variant-numeric:tabular-nums;color:var(--white);text-decoration:none;transition:color .3s}
+.f-ct a:hover{color:var(--gold-soft)}
+footer .f-book{margin-top:30px}
+footer .f-book .lbl{margin-bottom:8px}
+footer .f-book>div{display:block;font-size:13px;line-height:1.9;color:var(--pale)}
+footer .f-book>div a{white-space:nowrap;color:var(--white);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .3s,color .3s}
+footer .f-book>div a:hover{color:var(--gold-soft);border-color:currentColor}
+footer .f-book>div i{font-style:normal;color:var(--gold);margin:0 .6em}
 .f-arches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .f-arches a,.f-top > *{min-width:0}
 .f-arches a{text-decoration:none;color:var(--white);display:flex;flex-direction:column;gap:12px}
@@ -1215,9 +1214,9 @@ body .topnav .small{font-size:10.5px;letter-spacing:.22em}
       <div class="f-lead"><span class="lbl">Κρατήσεις &amp; επικοινωνία</span>
         <h2 class="d">Σε περιμένουμε<br>στο Αιγαίο</h2>
         <ul class="f-ct">
-          <li><span class="k">Κρατήσεις</span><a class="v" href="tel:+306909484988" id="tel">690 948 4988</a><button class="copy-btn" id="copyTel">Αντιγραφή</button></li>
-          <li><span class="k">Κινητό</span><a class="v" href="tel:+306934698929">693 469 8929</a></li>
-          <li><span class="k">Μύρινα</span><a class="v" href="tel:+302254025416">22540 25416</a></li>
+          <li><span>Κρατήσεις</span><i></i><a href="tel:+306909484988" id="tel">690 948 4988</a></li>
+          <li><span>Κινητό</span><i></i><a href="tel:+306934698929">693 469 8929</a></li>
+          <li><span>Μύρινα</span><i></i><a href="tel:+302254025416">22540 25416</a></li>
         </ul>
         <div class="f-book"><span class="lbl">Κράτηση στο Booking.com</span><div id="fBook"></div></div></div>
       <nav class="f-arches" aria-label="Οι κατοικίες" id="fArches"></nav>
@@ -1941,8 +1940,8 @@ if (matchMedia('(pointer:fine)').matches) (function cl(){
   requestAnimationFrame(cl); })();
 
 /* ---------- copy phone ---------- */
-document.getElementById('copyTel').onclick = e => copyText(e.currentTarget, document.getElementById('tel').textContent);
-document.getElementById('fBook').innerHTML = PROPS.map(p => `<a class="pill" href="${p.booking}" target="_blank" rel="noopener">${p.name}</a>`).join('');
+{ const ct = document.getElementById('copyTel'); if (ct) ct.onclick = e => copyText(e.currentTarget, document.getElementById('tel').textContent); }
+document.getElementById('fBook').innerHTML = PROPS.map(p => `<a href="${p.booking}" target="_blank" rel="noopener">${p.name}</a>`).join('<i>·</i>');
 document.getElementById('fArches').innerHTML = PROPS.map(p => `<a href="${propHref(p.slug)}"><span class="fa-img"><img ${rs(A.IMG[p.hero], RS_HALF)} alt="" loading="lazy"></span><b>${p.name}</b><small>${p.town} · ${p.islandName}</small></a>`).join('');
 
 /* ---------- scroll scenes ---------- */
