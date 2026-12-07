@@ -1271,7 +1271,7 @@ const warmSoon = () => { clearTimeout(warmT); warmT = setTimeout(() => (window.r
 addEventListener('scroll', () => { if (!warmT || warmT === -1) return; clearTimeout(warmT); warmT = setTimeout(warmImages, 250); }, { passive:true });
 if (document.readyState === 'complete') warmSoon(); else addEventListener('load', warmSoon, { once:true });
 document.querySelectorAll('[data-bg]').forEach(el => { const port = innerHeight > innerWidth * 1.1, need = innerWidth * Math.min(devicePixelRatio || 1, 2);
-  const pan = port && !!el.closest('.hero') && !matchMedia('(prefers-reduced-motion: reduce)').matches;   // phones: whole landscape photo, slowly panned
+  const pan = port && el.dataset.bg === 'hero_day' && !matchMedia('(prefers-reduced-motion: reduce)').matches;   // phones: whole landscape photo, slowly panned
   const f = src(el.dataset.bg).replace(/\.jpg$/, pan ? '-2400.webp' : port ? '-p1800.webp' : need <= 1600 ? '-1600.webp' : '-2400.webp'); if (port) el.classList.add(pan ? 'pan' : 'port'); el.style.backgroundImage = `url(${f})`; el.dataset.file = A.SLOT[el.dataset.bg]; });
 
 const clamp = (v,a=0,b=1) => Math.min(b, Math.max(a, v));
