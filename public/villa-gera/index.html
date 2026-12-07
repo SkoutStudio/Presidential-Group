@@ -40,8 +40,8 @@ a{color:inherit}
 .btn:hover{background:var(--gold-soft);transform:translateY(-1px)}
 .btn.o{background:transparent;color:var(--white);border:1px solid rgba(251,248,242,.5)}
 .btn.o:hover{background:rgba(251,248,242,.1)}
-.btn.wa{background:#1f7a4d;color:#fff}
-.btn.wa:hover{background:#25925c}
+.btn.wa{background:#665cac;color:#fff}
+.btn.wa:hover{background:#7360f2}
 .bar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px max(5vw,16px);color:var(--white)}
 .bar .logo{font-family:var(--display);font-stretch:62.5%;text-transform:uppercase;font-size:21px;letter-spacing:.06em;text-decoration:none}
 .bar .btn{padding:12px 18px;font-size:10px}
@@ -183,7 +183,7 @@ dialog .nav button{font:700 11px/1 var(--sans);letter-spacing:.2em;text-transfor
 <label class="full">Τηλέφωνο<input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
 <label class="full">Κάτι που θέλετε να γνωρίζουμε<textarea name="msg" placeholder="π.χ. επέτειος, ώρα άφιξης, μεταφορά από το αεροδρόμιο"></textarea></label>
 <div class="err full" id="err" role="alert"></div>
-<button class="btn wa full" type="submit">Αποστολή μέσω WhatsApp</button>
+<button class="btn wa full" type="submit">Αποστολή μέσω Viber</button>
 
 <p class="fine full">Δεν γίνεται χρέωση. Η κράτηση επιβεβαιώνεται μόνο αφού συμφωνήσουμε.</p>
 </form>
@@ -199,7 +199,7 @@ dialog .nav button{font:700 11px/1 var(--sans);letter-spacing:.2em;text-transfor
 // photos that cover a tall box are drawn wider than the box: ask for a file sharp enough
 const fitSizes=new ResizeObserver(es=>es.forEach(({target:i})=>{const r=i.getBoundingClientRect();if(!r.width||!r.height)return;const ar=i.naturalWidth?i.naturalWidth/i.naturalHeight:1.5;const need=Math.ceil(getComputedStyle(i).objectFit==='cover'?Math.max(r.width,r.height*ar):r.width);if(need>(+i.dataset.fit||0)*1.1){i.dataset.fit=need;i.sizes=need+'px';}}));
 document.querySelectorAll('img[srcset]').forEach(i=>{fitSizes.observe(i);i.addEventListener('load',()=>{fitSizes.unobserve(i);fitSizes.observe(i);},{once:true});});
-const C = {"wa": "306909484988", "email": "", "code": "GERA26", "name": "Presidential Beach Villa", "big": [["/photos/presidential-beach-villa/presidential-beach-villa-pool-05-2400.webp", "Η infinity πισίνα με θέα στον κόλπο"], ["/photos/presidential-beach-villa/presidential-beach-villa-outdoor-dining-01-2400.webp", "Τραπεζαρία δίπλα στην πισίνα"], ["/photos/presidential-beach-villa/presidential-beach-villa-living-room-03-2400.webp", "Το σαλόνι"], ["/photos/presidential-beach-villa/presidential-beach-villa-bedroom-04-2400.webp", "Υπνοδωμάτιο με θέα στη θάλασσα"], ["/photos/presidential-beach-villa/presidential-beach-villa-pool-07-2400.webp", "Η infinity πισίνα με θέα στον κόλπο"], ["/photos/presidential-beach-villa/presidential-beach-villa-dining-03-2400.webp", "Η τραπεζαρία"], ["/photos/presidential-beach-villa/presidential-beach-villa-bathroom-02-2400.webp", "Μπάνιο"], ["/photos/presidential-beach-villa/presidential-beach-villa-terrace-01-2400.webp", "Βεράντα με θέα στον Κόλπο της Γέρας"], ["/photos/presidential-beach-villa/presidential-beach-villa-kitchen-02-2400.webp", "Η κουζίνα"], ["/photos/presidential-beach-villa/presidential-beach-villa-game-room-03-2400.webp", "Το game room"], ["/photos/presidential-beach-villa/presidential-beach-villa-gym-01-2400.webp", "Το γυμναστήριο"], ["/photos/presidential-beach-villa/presidential-beach-villa-garden-02-2400.webp", "Ο κήπος με τα ελαιόδεντρα"]]};
+const C = {"vb": "306932313188", "email": "", "code": "GERA26", "name": "Presidential Beach Villa", "big": [["/photos/presidential-beach-villa/presidential-beach-villa-pool-05-2400.webp", "Η infinity πισίνα με θέα στον κόλπο"], ["/photos/presidential-beach-villa/presidential-beach-villa-outdoor-dining-01-2400.webp", "Τραπεζαρία δίπλα στην πισίνα"], ["/photos/presidential-beach-villa/presidential-beach-villa-living-room-03-2400.webp", "Το σαλόνι"], ["/photos/presidential-beach-villa/presidential-beach-villa-bedroom-04-2400.webp", "Υπνοδωμάτιο με θέα στη θάλασσα"], ["/photos/presidential-beach-villa/presidential-beach-villa-pool-07-2400.webp", "Η infinity πισίνα με θέα στον κόλπο"], ["/photos/presidential-beach-villa/presidential-beach-villa-dining-03-2400.webp", "Η τραπεζαρία"], ["/photos/presidential-beach-villa/presidential-beach-villa-bathroom-02-2400.webp", "Μπάνιο"], ["/photos/presidential-beach-villa/presidential-beach-villa-terrace-01-2400.webp", "Βεράντα με θέα στον Κόλπο της Γέρας"], ["/photos/presidential-beach-villa/presidential-beach-villa-kitchen-02-2400.webp", "Η κουζίνα"], ["/photos/presidential-beach-villa/presidential-beach-villa-game-room-03-2400.webp", "Το game room"], ["/photos/presidential-beach-villa/presidential-beach-villa-gym-01-2400.webp", "Το γυμναστήριο"], ["/photos/presidential-beach-villa/presidential-beach-villa-garden-02-2400.webp", "Ο κήπος με τα ελαιόδεντρα"]]};
 // remember where the visitor came from (ad, post, link) for the whole visit
 const q = new URLSearchParams(location.search), keep = {};
 ['utm_source','utm_medium','utm_campaign','utm_content','fbclid','gclid'].forEach(k => { if (q.get(k)) keep[k] = q.get(k); });
@@ -237,9 +237,11 @@ function send(via){
   track('lead', { content_name: C.name, nights: nights(), via });
   const m = message();
   if (via === 'email') location.href = 'mailto:' + C.email + '?subject=' + encodeURIComponent('Διαθεσιμότητα ' + C.name + ' · ' + C.code) + '&body=' + encodeURIComponent(m);
-  else window.open('https://wa.me/' + C.wa + '?text=' + encodeURIComponent(m), '_blank', 'noopener');
+  else { // Viber cannot prefill a message to a number: copy it, then open the chat
+    const go = () => { err.textContent = 'Το μήνυμα αντιγράφηκε: επικολλήστε το στη συνομιλία Viber που ανοίγει.'; location.href = 'viber://chat?number=%2B' + C.vb; };
+    navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(m).then(go, go) : go(); }
 }
-f.addEventListener('submit', ev => { ev.preventDefault(); send('whatsapp'); });
+f.addEventListener('submit', ev => { ev.preventDefault(); send('viber'); });
 const vm = document.getElementById('viaMail'); if (vm) vm.addEventListener('click', () => send('email'));
 
 // gallery viewer
