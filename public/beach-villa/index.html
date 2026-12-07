@@ -963,6 +963,19 @@ body .topnav .small{font-size:10.5px;letter-spacing:.22em}
   .bkbar a svg{width:14px;height:14px}
   .tabs button,.coast .tabs button{font-size:11px;letter-spacing:.16em}
 }
+
+/* full-screen feel on phones: every pinned scene fills the large viewport (browser bars hidden);
+   bottom-anchored captions are lifted by the bar height so they stay visible while the bars are showing; no header bar */
+@media (max-width:760px){
+  @supports (height:100lvh){
+    :root{--lx:calc(100lvh - 100svh)}
+    .pinwrap{height:100lvh}
+    .intro .foot,.dn,.legend,.clouds .cap,.night .q,.grow .after,.p-title,.p-hero .circ,.pg-prog,.hz .lbl{margin-bottom:var(--lx)}
+    .hz .copy,.coast .pinwrap,.p-gal .pinwrap{padding-bottom:var(--lx)}
+  }
+  .chrome::before{display:none}
+  body.scrolled .chrome{mix-blend-mode:difference}
+}
 </style>
 
 <div class="chrome">
@@ -2119,6 +2132,8 @@ function frame(){
   const vh = innerHeight;
   placeChrome();
   document.body.classList.toggle('scrolled', scrollY > innerHeight*.5 || homeEl.hidden && scrollY > 40);
+  { const sw = document.getElementById('stage-wrap'), r = sw.getBoundingClientRect(), len = sw.offsetHeight - innerHeight;
+    document.body.classList.toggle('onmap', !homeEl.hidden && len > 0 && -r.top / len > .55 && r.bottom > innerHeight*.5); }
   { const bk = propEl && !propEl.hidden && homeEl.hidden && scrollY > innerHeight*.6 && !document.body.classList.contains('locked');
     const bookEl = bk && document.getElementById('book'), inBook = bookEl && bookEl.getBoundingClientRect().top < innerHeight*.4 && bookEl.getBoundingClientRect().bottom > innerHeight*.6;
     document.body.classList.toggle('bk-on', !!bk && !inBook); }
