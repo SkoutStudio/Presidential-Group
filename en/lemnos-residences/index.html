@@ -862,6 +862,38 @@ body.scrolled .sprog{opacity:.85}
 @keyframes scue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 .scue.on{opacity:.8;transform:translate(-50%,0)}
 @media (min-width:761px){.scue{bottom:14px;font-size:9px}.hero .circ{bottom:calc(5vh + 34px + env(safe-area-inset-bottom,0px))}}
+/* 4 · booking bar on residence pages, phones */
+.bkbar{display:none}
+@media (max-width:760px){
+  .bkbar{display:flex;position:fixed;left:max(10px, env(safe-area-inset-left,0px));right:max(10px, env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:42;gap:6px;padding:6px;border-radius:16px;background:rgba(8,22,38,.82);border:1px solid rgba(231,211,164,.22);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 14px 40px rgba(0,0,0,.35);transform:translateY(calc(100% + 24px));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  body.bk-on .bkbar{transform:none}
+  .bkbar a{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:46px;border-radius:11px;color:#fff;text-decoration:none;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.07)}
+  .bkbar a svg{width:16px;height:16px;flex:none}
+  .bkbar a.pri{flex:1.35;background:var(--gold-soft);color:var(--navy)}
+  .bkbar a:active{transform:scale(.97)}
+  body.bk-on .sprog{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+  body.bk-on .scue{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+/* 5 · live weather, local time and sunset on residence pages */
+.p-wx{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 14px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.6);opacity:0;transform:translateY(6px);transition:opacity .9s,transform .9s}
+.p-wx.on{opacity:1;transform:none}
+.p-wx span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.p-wx i{font-style:normal;font-size:13px;letter-spacing:0;color:var(--gold-soft)}
+.p-wx .live{width:6px;height:6px;border-radius:50%;background:#7fd38a;box-shadow:0 0 0 0 rgba(127,211,138,.6);animation:wxlive 2.4s infinite}
+@keyframes wxlive{70%{box-shadow:0 0 0 7px rgba(127,211,138,0)}100%{box-shadow:0 0 0 0 rgba(127,211,138,0)}}
+/* 6 · guest ratings band */
+.rates{position:relative;z-index:2;background:var(--navy);color:#fff;padding:34px 0;overflow:hidden;border-top:1px solid rgba(231,211,164,.14);border-bottom:1px solid rgba(231,211,164,.14)}
+.rates .lbl{display:block;text-align:center;color:var(--gold-soft);margin-bottom:20px}
+.rates .belt{display:flex;width:max-content;animation:belt 38s linear infinite}
+.rates:hover .belt{animation-play-state:paused}
+.rates a{display:flex;align-items:center;gap:14px;margin-right:56px;color:#fff;text-decoration:none;white-space:nowrap}
+.rates a b{display:grid;place-items:center;min-width:46px;height:46px;padding:0 6px;border-radius:10px 10px 10px 0;background:#003b95;font-size:18px;font-weight:700}
+.rates a span{display:flex;flex-direction:column;gap:3px}
+.rates a strong{font-family:var(--display);font-stretch:62.5%;font-weight:400;font-size:24px;text-transform:uppercase;line-height:1}
+.rates a small{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-soft);font-weight:700}
+.rates a em{font-family:var(--script);font-style:normal;font-size:30px;color:var(--gold-soft);margin-left:4px}
+@keyframes belt{to{transform:translate3d(-50%,0,0)}}
+@media (max-width:760px){.rates{padding:26px 0}.rates a{margin-right:40px}.rates a strong{font-size:20px}.rates .belt{animation-duration:30s}}
 @media (min-width:761px){.sprog{right:28px;bottom:28px;width:38px;height:38px}.sprog b{font-size:9px}}
 /* phones: title at the very top, logo row under it, small day/night switch bottom left,
    and the tagline slowly coming into focus under the title */
@@ -1003,6 +1035,9 @@ body.scrolled .sprog{opacity:.85}
   <div class="drag lbl">Swipe for more</div>
 </section>
 
+<!-- guest ratings, the real Booking.com scores of each residence -->
+<section class="rates" aria-label="Guest ratings on Booking.com"><span class="lbl">Our guests on Booking.com</span><div class="belt" id="rateBelt"></div></section>
+
 <!-- 8 · statement -->
 <section class="statement" data-scene="statement">
   <div class="vline"></div>
@@ -1076,7 +1111,7 @@ body.scrolled .sprog{opacity:.85}
   <section class="p-hero" data-scene="phero"><div class="pinwrap">
     <div class="ph-wrap"><img class="cover" src="/Presidential-Group/photos/presidential-lemnos-villas/presidential-lemnos-villas-pool-15.jpg" srcset="/Presidential-Group/photos/presidential-lemnos-villas/presidential-lemnos-villas-pool-15-800.webp 800w, /Presidential-Group/photos/presidential-lemnos-villas/presidential-lemnos-villas-pool-15-1600.webp 1600w, /Presidential-Group/photos/presidential-lemnos-villas/presidential-lemnos-villas-pool-15-2400.webp 2400w" sizes="(max-width:760px) and (min-resolution:2.5dppx) 66vw, 100vw" fetchpriority="high" alt="Presidential Lemnos Residences" data-file="presidential-lemnos-villas/presidential-lemnos-villas-pool-15.jpg"></div>
     <div class="shade"></div>
-    <div class="p-title"><a class="p-score" href="https://www.booking.com/Share-Cee8HQ6" target="_blank" rel="noopener" aria-label="Rated 9.0 out of 10 on Booking.com"><b>9.0</b><span>Booking.com<small>Wonderful · /10</small></span></a><span class="lbl">Platy · Lemnos</span><h1 class="d">Lemnos<br>Residences</h1><span class="sc">Presidential</span></div>
+    <div class="p-title"><a class="p-score" href="https://www.booking.com/Share-Cee8HQ6" target="_blank" rel="noopener" aria-label="Rated 9.0 out of 10 on Booking.com"><b>9.0</b><span>Booking.com<small>Wonderful · /10</small></span></a><span class="lbl">Platy · Lemnos</span><div class="p-wx" data-lat="39.861615" data-lon="25.077878" data-isl="Lemnos" aria-live="polite"></div><h1 class="d">Lemnos<br>Residences</h1><span class="sc">Presidential</span></div>
     <a class="p-back" href="#map">← Back to the map</a>
     <nav class="p-switch" aria-label="Other residences"><a href="/Presidential-Group/en/lemnos-residences/" aria-current="page"><i>1</i>Lemnos Residences</a><a href="/Presidential-Group/en/sotiris-hotel/" ><i>2</i>Sotiris Hotel</a><a href="/Presidential-Group/en/beach-villa/" ><i>3</i>Beach Villa</a><a href="/Presidential-Group/en/sea-view/" ><i>4</i>Sea View</a></nav>
     <a class="circ" href="#book" style="color:#fff"><svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="64" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-dasharray="110 16 3 16"/></svg>Make a<br>booking</a>
@@ -1167,6 +1202,7 @@ body.scrolled .sprog{opacity:.85}
 </footer>
 
 
+<nav class="bkbar" aria-label="Book"><a class="wa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp</a><a class="tel" href="tel:+306909484988"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 12l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>Call</a><a class="pri bk" href="#" target="_blank" rel="noopener">Book</a></nav>
 <div class="scue" aria-hidden="true"><span>Scroll down</span><i></i></div>
 <div class="sprog" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="16" pathLength="1"/><circle class="f" cx="18" cy="18" r="16" pathLength="1"/></svg><b>0</b></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -1590,7 +1626,7 @@ function renderProp(p){
   <section class="p-hero" data-scene="phero"><div class="pinwrap">
     <div class="ph-wrap"><img class="cover" ${rs(A.IMG[p.hero])} fetchpriority="high" alt="${p.full}" data-file="${p.hero}"></div>
     <div class="shade"></div>
-    <div class="p-title"><a class="p-score" href="${p.booking}" target="_blank" rel="noopener" aria-label="Rated ${p.score} out of 10 on Booking.com"><b>${p.score}</b><span>Booking.com<small>${scoreWord(p.score)} · /10</small></span></a><span class="lbl">${p.loc}</span><h1 class="d">${p.t1}<br>${p.t2}</h1><span class="sc">Presidential</span></div>
+    <div class="p-title"><a class="p-score" href="${p.booking}" target="_blank" rel="noopener" aria-label="Rated ${p.score} out of 10 on Booking.com"><b>${p.score}</b><span>Booking.com<small>${scoreWord(p.score)} · /10</small></span></a><span class="lbl">${p.loc}</span><div class="p-wx" data-lat="${p.lat}" data-lon="${p.lon}" data-isl="${p.islandName}" aria-live="polite"></div><h1 class="d">${p.t1}<br>${p.t2}</h1><span class="sc">Presidential</span></div>
     <a class="p-back" href="#map">← Back to the map</a>
     <nav class="p-switch" aria-label="Other residences">${PROPS.map(q => `<a href="${propHref(q.slug)}" ${q===p?'aria-current="page"':''}><i>${q.n}</i>${q.name}</a>`).join('')}</nav>
     <a class="circ" href="#book" style="color:#fff">${CIRC}Make a<br>booking</a>
@@ -1711,6 +1747,7 @@ function wireRooms(p){
 let PF = [];
 function showProp(p){
   homeEl.hidden = true; propEl.hidden = false; propEl.innerHTML = renderProp(p); warmSoon();
+  bkSet(p); wxFill(propEl.querySelector('.p-wx'));
   setMeta(p.slug);
   const f = document.getElementById('pfill'); f.innerHTML = f.textContent.split(' ').map(w => `<span>${w}</span>`).join(' '); PF = [...f.querySelectorAll('span')];
   propEl.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copyText(b, b.dataset.copy));
@@ -1726,6 +1763,32 @@ async function copyText(b, txt){
   setTimeout(() => b.textContent = was, 2400);
 }
 window.__open = slug => goProp(PAGE[slug]);
+// 4 · booking bar: WhatsApp with the residence named, a call, and the residence's Booking.com page
+const bkEl = document.querySelector('.bkbar');
+function bkSet(p){ bkEl.querySelector('.wa').href = 'https://wa.me/306909484988?text=' + encodeURIComponent('Hello! I am interested in ' + p.full + '.'); bkEl.querySelector('.bk').href = p.booking; }
+// 5 · live weather, island time and sunset (Open-Meteo, no key), cached for 20 minutes
+const WXT = c => c === 0 ? ['☀','Sunny'] : c <= 2 ? ['⛅','Partly cloudy'] : c === 3 ? ['☁','Cloudy'] : c <= 48 ? ['≋','Fog'] : c <= 67 || (c >= 80 && c <= 82) ? ['☂','Rain'] : c <= 77 || c <= 86 ? ['❄','Snow'] : ['↯','Storm'];
+const athens = d => new Intl.DateTimeFormat('el-GR', { hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Europe/Athens' }).format(d);
+let wxClock = 0;
+async function wxFill(el){
+  if (!el) return; clearInterval(wxClock);
+  const key = 'wx:' + el.dataset.lat + ',' + el.dataset.lon; let d = null;
+  try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < 12e5) d = c.d; } catch(e) {}
+  if (!d) try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${el.dataset.lat}&longitude=${el.dataset.lon}&current=temperature_2m,weather_code,is_day&daily=sunset&timezone=Europe%2FAthens&forecast_days=1`);
+    if (!r.ok) return; d = await r.json(); try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch(e) {}
+  } catch(e) { return; }
+  if (!el.isConnected || !d.current) return;
+  let [ic, word] = WXT(d.current.weather_code); if (ic === '☀' && !d.current.is_day) ic = '☾';
+  const sun = (d.daily && d.daily.sunset && d.daily.sunset[0] || '').slice(11, 16);
+  const draw = () => { el.innerHTML = `<span><b class="live"></b>${el.dataset.isl} now</span><span><i>${ic}</i>${Math.round(d.current.temperature_2m)}° · ${word}</span><span><i>◷</i>${athens(new Date())}</span>` + (sun ? `<span><i>☼</i>Sunset ${sun}</span>` : ''); };
+  draw(); requestAnimationFrame(() => el.classList.add('on')); wxClock = setInterval(() => el.isConnected ? draw() : clearInterval(wxClock), 30000);
+}
+// 6 · ratings band: the real Booking.com score of each residence, looping
+(() => { const belt = document.getElementById('rateBelt'); if (!belt) return;
+  const one = PROPS.slice().sort((a,b) => parseFloat(b.score.replace(',','.')) - parseFloat(a.score.replace(',','.'))).map(q => `<a href="${q.booking}" target="_blank" rel="noopener"><b>${q.score}</b><span><strong>${q.full}</strong><small>${q.islandName} · Booking.com</small></span><em>${scoreWord(q.score)}</em></a>`).join('');
+  belt.innerHTML = one + one.replace(/<a /g, '<a aria-hidden="true" tabindex="-1" ');
+})();
 
 /* ---------- word fill ---------- */
 ['fill1','fill2'].forEach(id => { const el = document.getElementById(id); el.innerHTML = el.textContent.split(' ').map(w => `<span>${w}</span>`).join(' '); });
@@ -2014,6 +2077,9 @@ function frame(){
   const vh = innerHeight;
   placeChrome();
   document.body.classList.toggle('scrolled', scrollY > innerHeight*.5 || homeEl.hidden && scrollY > 40);
+  { const bk = propEl && !propEl.hidden && homeEl.hidden && scrollY > innerHeight*.6 && !document.body.classList.contains('locked');
+    const bookEl = bk && document.getElementById('book'), inBook = bookEl && bookEl.getBoundingClientRect().top < innerHeight*.4 && bookEl.getBoundingClientRect().bottom > innerHeight*.6;
+    document.body.classList.toggle('bk-on', !!bk && !inBook); }
   scueSync();
   { const H = document.documentElement.scrollHeight - innerHeight, k = H > 0 ? clamp(scrollY / H) : 0; sprogF.style.strokeDashoffset = 1 - k; sprogN.textContent = Math.round(k*100); }
   document.body.classList.toggle('at-hero', !homeEl.hidden && scrollY < innerHeight*.35);
