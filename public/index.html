@@ -981,6 +981,32 @@ body .topnav .small{font-size:10.5px;letter-spacing:.22em}
 .hero .ph.pan{inset:-4% auto -4% 0;width:calc(108svh * 16 / 9);background-position:50% 50%;animation:heropan 56s ease-in-out infinite;will-change:translate}
 @supports (height:100lvh){ .hero .ph.pan{width:calc(108lvh * 16 / 9)} }
 @keyframes heropan{0%,100%{translate:calc((100vw - 100%) * .55) 0}30%{translate:calc(100vw - 100%) 0}75%{translate:0 0}}
+
+/* living night: drifting pool light, breathing lamps, twinkling stars (positions are % of the 16:9 photo) */
+.hero .ph{container-type:size}
+.nfx{position:absolute;--W:max(100cqw, calc(100cqh * 16 / 9));--H:max(100cqh, calc(100cqw * 9 / 16));width:var(--W);height:var(--H);left:calc((100cqw - var(--W)) * .62);top:calc((100cqh - var(--H)) * .5);pointer-events:none}
+.hero .ph.pan .nfx{left:calc((100cqw - var(--W)) * .5)}
+.hero .ph.port .nfx{display:none}
+.nfx i,.nfx b{position:absolute;display:block}
+.nwater{left:58%;top:69%;width:42%;height:31%;clip-path:polygon(52% 3%,100% 0,100% 100%,4% 100%);mix-blend-mode:screen;opacity:.42;
+  background:repeating-linear-gradient(100deg,rgba(150,215,255,0) 0 18px,rgba(170,225,255,.22) 22px,rgba(150,215,255,0) 30px),repeating-linear-gradient(-14deg,rgba(150,215,255,0) 0 26px,rgba(190,235,255,.18) 30px,rgba(150,215,255,0) 40px);
+  background-size:180px 120px,240px 160px;animation:nwater 9s linear infinite;filter:blur(2.2px)}
+@keyframes nwater{to{background-position:180px 60px,-240px 80px}}
+.nglow{left:var(--x);top:var(--y);width:calc(7% * var(--s,1));aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.55),rgba(255,200,120,.18) 38%,rgba(255,190,110,0) 70%);mix-blend-mode:screen;animation:nglow 6s ease-in-out var(--d,0s) infinite alternate}
+@keyframes nglow{from{opacity:.25}to{opacity:.85}}
+.nstars{position:absolute;inset:0}
+.nstars b{width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.9);opacity:.15;animation:twinkle var(--t,4s) ease-in-out var(--d,0s) infinite alternate}
+@keyframes twinkle{to{opacity:.95}}
+.hero:not(.is-night) .nfx *,body.scrolled .nfx *{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.nfx{display:none}}
+
+/* map pins: the residence itself in a gold-ringed circle instead of the emblem */
+.pin .hp{display:none}
+.mapv-B .pin .head{width:58px;height:58px;padding:0;overflow:hidden;border:2px solid var(--gold-soft);background:var(--navy)}
+.mapv-B .pin .hp{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.mapv-B .pin .em,.mapv-B .pin .tag .th{display:none!important}
+.mapv-B .pin:hover .head,.mapv-B .pin.hl .head{border-color:#fff;transform:scale(1.1)}
+@media (max-width:760px){ .mapv-B .pin .head{width:46px;height:46px} }
 </style>
 
 <div class="chrome">
@@ -1010,7 +1036,7 @@ body .topnav .small{font-size:10.5px;letter-spacing:.22em}
     </div>
     <div class="hero" id="hero">
       <div class="ph day" data-bg="hero_day"></div>
-      <div class="ph ph-night" data-bg="hero_night"></div>
+      <div class="ph ph-night" data-bg="hero_night"><div class="nfx" aria-hidden="true"><i class="nwater"></i><i class="nglow" style="--x:29%;--y:42%"></i><i class="nglow" style="--x:42.5%;--y:46%;--d:-2s"></i><i class="nglow" style="--x:63.5%;--y:57%;--s:1.6;--d:-4s"></i><i class="nglow" style="--x:57%;--y:31%;--d:-1s"></i><i class="nglow" style="--x:69%;--y:33%;--d:-3s"></i><i class="nglow" style="--x:84%;--y:57%;--s:.7;--d:-5s"></i><i class="nglow" style="--x:91%;--y:59.5%;--s:.7;--d:-2.5s"></i><span class="nstars"></span></div></div>
       <div class="shade"></div>
       <h1 class="title"><span class="d">Presidential</span><span class="sc">Group</span></h1>
       <span class="flank l d">Where time</span><span class="flank r d">slows down</span>
@@ -1271,7 +1297,7 @@ const warmSoon = () => { clearTimeout(warmT); warmT = setTimeout(() => (window.r
 addEventListener('scroll', () => { if (!warmT || warmT === -1) return; clearTimeout(warmT); warmT = setTimeout(warmImages, 250); }, { passive:true });
 if (document.readyState === 'complete') warmSoon(); else addEventListener('load', warmSoon, { once:true });
 document.querySelectorAll('[data-bg]').forEach(el => { const port = innerHeight > innerWidth * 1.1, need = innerWidth * Math.min(devicePixelRatio || 1, 2);
-  const pan = port && el.dataset.bg === 'hero_day' && !matchMedia('(prefers-reduced-motion: reduce)').matches;   // phones: whole landscape photo, slowly panned
+  const pan = port && !!el.closest('.hero') && !matchMedia('(prefers-reduced-motion: reduce)').matches;   // phones: whole landscape photo, slowly panned
   const f = src(el.dataset.bg).replace(/\.jpg$/, pan ? '-2400.webp' : port ? '-p1800.webp' : need <= 1600 ? '-1600.webp' : '-2400.webp'); if (port) el.classList.add(pan ? 'pan' : 'port'); el.style.backgroundImage = `url(${f})`; el.dataset.file = A.SLOT[el.dataset.bg]; });
 
 const clamp = (v,a=0,b=1) => Math.min(b, Math.max(a, v));
@@ -1353,6 +1379,10 @@ if (!PAGE[curSlug()])
 const hero = document.getElementById('hero');
 // Sunset photo by day, lit-pool photo at night, chosen from the visitor's local time.
 // Approximate sunset hour in the North Aegean for each month (local time).
+{ const st = document.querySelector('.nstars'); if (st){ let h = '';
+  for (let i = 0; i < 46; i++){ const x = Math.random()*100, y = Math.random()*(x > 40 ? 16 : x < 15 ? 22 : 3);
+    h += `<b style="left:${x.toFixed(1)}%;top:${(y+1).toFixed(1)}%;--t:${(2.5+Math.random()*4).toFixed(1)}s;--d:${(-Math.random()*6).toFixed(1)}s;transform:scale(${(.6+Math.random()*.9).toFixed(2)})"></b>`; }
+  st.innerHTML = h; } }
 const SUNSET = [17.4, 17.9, 18.4, 20.0, 20.5, 20.9, 20.9, 20.5, 19.8, 19.0, 17.4, 17.2];
 const SUNRISE = [7.6, 7.3, 6.7, 7.1, 6.5, 6.2, 6.3, 6.7, 7.1, 7.5, 7.0, 7.4];
 let manualNight = null;
@@ -1488,6 +1518,7 @@ canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') dra
 addEventListener('pointerup', () => dragging = null);
 const ROMAN = { 1:'I', 2:'II', 3:'III', 4:'IV' };
 const overlay = document.getElementById('overlay');
+const PIN_TH = { 'presidential-beach-villa':'presidential-beach-villa/presidential-beach-villa-exterior-01.jpg' };
 let leaders = null;
 function buildOverlay(){
   const ISL = { lemnos:['ΛΗΜΝΟΣ','Lemnos','39°55′ N · 25°15′ E'], lesvos:['ΛΕΣΒΟΣ','Lesvos','39°10′ N · 26°20′ E'] };
@@ -1505,7 +1536,7 @@ function buildOverlay(){
     p.ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); p.ring.setAttribute('r', 4); p.ring.setAttribute('class', 'ring'); leaders.appendChild(p.ring);
     p.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); p.dot.setAttribute('r', 3.5); p.dot.setAttribute('class', 'gp'); leaders.appendChild(p.dot);
     const el = document.createElement('a'); el.href = propHref(p.slug); el.className = 'pin'; el.setAttribute('aria-label', p.full + ', ' + p.loc);
-    el.innerHTML = `<span class="head"><i class="n">${p.n}</i><svg class="em" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 9c6-6 12-6 18 0s12 6 18 0M2 17c6-6 12-6 18 0s12 6 18 0" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+    el.innerHTML = `<span class="head"><img class="hp" ${rs(A.IMG[PIN_TH[p.id] || p.hero], RS_THUMB)} alt=""><i class="n">${p.n}</i><svg class="em" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 9c6-6 12-6 18 0s12 6 18 0M2 17c6-6 12-6 18 0s12 6 18 0" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
       <span class="tag"><span class="th"><img ${rs(A.IMG[p.hero], RS_THUMB)} alt=""></span><span class="tx"><i class="rn">${ROMAN[p.n]}</i><b>${p.name}</b><small>${p.town} · ${p.islandName}</small></span></span>`;
     el.addEventListener('click', e => { e.preventDefault(); goProp(p); });
     el.addEventListener('mouseenter', () => hl(p, true)); el.addEventListener('mouseleave', () => hl(p, false));
