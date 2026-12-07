@@ -675,13 +675,31 @@ footer{background:var(--navy);color:var(--white);position:relative;z-index:2;ove
 .f-in{max-width:1400px;margin:0 auto;padding-block:clamp(100px,16vh,170px) 0;padding-left:max(6vw,16px);padding-right:max(6vw,16px)}
 .f-top{display:grid;grid-template-columns:1fr 1.15fr;gap:6vw;align-items:end}
 .f-lead .lbl{color:var(--gold)}
-.f-lead h2{font-size:clamp(52px,6.4vw,110px);margin:18px 0 40px}
+.f-lead h2{font-size:clamp(52px,6.4vw,110px);margin:18px 0 32px}
 .f-tel{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap}
 footer .tel{font-family:var(--display);font-stretch:62.5%;font-size:clamp(40px,4.6vw,74px);line-height:1;font-variant-numeric:tabular-nums;user-select:all;color:var(--gold-soft)}
 footer .copy-btn{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;font-weight:700;border-bottom:1px solid currentColor;padding-bottom:3px;color:var(--white)}
 .f-sub{margin-top:14px;font-size:13px;color:var(--pale)}
 .f-sub .num{color:var(--white);font-variant-numeric:tabular-nums;user-select:all}
 .f-lead .pill{margin-top:30px}
+.f-call{font-size:11px;letter-spacing:.3em;text-transform:uppercase;font-weight:700;color:var(--white);background:none;border:0;padding:0 0 6px;border-bottom:1px solid rgba(231,211,164,.5);cursor:pointer;transition:color .3s,border-color .3s}
+.f-call span{display:inline-block;margin-left:.6em;color:var(--gold);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.f-call:hover{color:var(--gold-soft);border-color:var(--gold-soft)}
+.f-call[aria-expanded="true"] span{transform:rotate(90deg)}
+.f-panel{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s cubic-bezier(.2,.7,.2,1),opacity .5s}
+.f-panel>div{overflow:hidden}
+.f-panel.open{grid-template-rows:1fr;opacity:1}
+.f-panel .f-ct{padding-top:24px}
+.f-ct small{font-size:11px;letter-spacing:.04em;color:var(--pale);margin-left:.5em}
+.f-ct{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.f-ct a{font-size:15px;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--white);text-decoration:none;opacity:.9;transition:color .3s}
+.f-ct a:hover{color:var(--gold-soft)}
+footer .f-book{margin-top:26px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;font-size:12px;color:var(--pale)}
+footer .f-book .k{color:var(--gold);letter-spacing:.04em}
+footer .f-book>div{display:inline}
+footer .f-book>div a{white-space:nowrap;color:var(--pale);text-decoration:none;transition:color .3s}
+footer .f-book>div a:hover{color:var(--white)}
+footer .f-book>div i{font-style:normal;opacity:.4;margin:0 .5em}
 .f-arches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .f-arches a,.f-top > *{min-width:0}
 .f-arches a{text-decoration:none;color:var(--white);display:flex;flex-direction:column;gap:12px}
@@ -1236,9 +1254,11 @@ body .topnav .small{font-size:10.5px;letter-spacing:.22em}
     <div class="f-top">
       <div class="f-lead"><span class="lbl">Κρατήσεις &amp; επικοινωνία</span>
         <h2 class="d">Σε περιμένουμε<br>στο Αιγαίο</h2>
-        <div class="f-tel"><span class="tel" id="tel">+30 690 948 4988</span><button class="copy-btn" id="copyTel">Αντιγραφή</button></div>
-        <p class="f-sub">ή στο <span class="num">693 469 8929</span> · Μύρινα <span class="num">22540 25416</span></p>
-        <div class="f-book"><span class="lbl">Κράτηση στο Booking.com</span><div id="fBook"></div></div></div>
+        <button class="f-call" id="fCall" aria-expanded="false" aria-controls="fPanel">Κάλεσέ μας <span aria-hidden="true">→</span></button>
+        <div class="f-panel" id="fPanel"><div>
+          <p class="f-ct"><a href="tel:+306909484988" id="tel">690 948 4988</a><a href="tel:+306934698929">693 469 8929</a><a href="tel:+302254025416">22540 25416 <small>Μύρινα</small></a><a href="viber://chat?number=%2B306932313188">Viber <small>693 231 3188</small></a></p>
+          <div class="f-book"><span class="k">Booking.com</span><div id="fBook"></div></div>
+        </div></div></div>
       <nav class="f-arches" aria-label="Οι κατοικίες" id="fArches"></nav>
     </div>
     <div class="f-cols">
@@ -1960,8 +1980,9 @@ if (matchMedia('(pointer:fine)').matches) (function cl(){
   requestAnimationFrame(cl); })();
 
 /* ---------- copy phone ---------- */
-document.getElementById('copyTel').onclick = e => copyText(e.currentTarget, document.getElementById('tel').textContent);
-document.getElementById('fBook').innerHTML = PROPS.map(p => `<a class="pill" href="${p.booking}" target="_blank" rel="noopener">${p.name}</a>`).join('');
+{ const fc = document.getElementById('fCall'), fp = document.getElementById('fPanel'); if (fc) fc.onclick = () => { const o = fp.classList.toggle('open'); fc.setAttribute('aria-expanded', o); }; }
+{ const ct = document.getElementById('copyTel'); if (ct) ct.onclick = e => copyText(e.currentTarget, document.getElementById('tel').textContent); }
+document.getElementById('fBook').innerHTML = PROPS.map(p => `<a href="${p.booking}" target="_blank" rel="noopener">${p.name}</a>`).join('<i>·</i>');
 document.getElementById('fArches').innerHTML = PROPS.map(p => `<a href="${propHref(p.slug)}"><span class="fa-img"><img ${rs(A.IMG[p.hero], RS_HALF)} alt="" loading="lazy"></span><b>${p.name}</b><small>${p.town} · ${p.islandName}</small></a>`).join('');
 
 /* ---------- scroll scenes ---------- */
