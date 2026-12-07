@@ -974,7 +974,6 @@ body .topnav .small{font-size:10.5px;letter-spacing:.22em}
     .hz .copy,.coast .pinwrap,.p-gal .pinwrap{padding-bottom:var(--lx)}
   }
   .chrome::before{display:none}
-  body.scrolled .chrome{mix-blend-mode:difference}
 }
 
 /* phones: hero photo shown whole, slowly panning left to right and back */
@@ -1008,11 +1007,33 @@ body .topnav .small{font-size:10.5px;letter-spacing:.22em}
 .mapv-B .pin:hover .head,.mapv-B .pin.hl .head{border-color:#fff;transform:scale(1.1)}
 @media (max-width:760px){ .mapv-B .pin .head{width:46px;height:46px} }
 
-/* phones: the olive-grove aerial and the residence heroes are shown whole, slowly panning */
+/* phones: the residence heroes are shown whole, slowly panning */
 @media (max-width:760px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
-  .clouds .ph img,.p-hero .ph-wrap img.cover{position:absolute;left:0;top:0;right:auto;bottom:auto;height:100%;width:auto;max-width:none;object-fit:cover;animation:imgpan 52s ease-in-out infinite;will-change:translate}
+  .p-hero .ph-wrap img.cover{position:absolute;left:0;top:0;right:auto;bottom:auto;height:100%;width:auto;max-width:none;object-fit:cover;animation:imgpan 52s ease-in-out infinite;will-change:translate}
 }
 @keyframes imgpan{0%,100%{translate:calc((100vw - 100%) * .5) 0}30%{translate:calc(100vw - 100%) 0}75%{translate:0 0}}
+
+/* phones: header and scroll ring in solid colour (no difference blend, which shimmers over moving photos),
+   white with a soft shadow over photos, ink over light paper */
+@media (max-width:760px){
+  .chrome,body.scrolled .chrome,.sprog,.scue{mix-blend-mode:normal}
+  .chrome{transition:opacity 1s .2s,color .35s}
+  .chrome .badge,.chrome .topnav{filter:drop-shadow(0 1px 8px rgba(6,16,28,.45))}
+  .badge text,.badge .mark path{transition:fill .35s,stroke .35s}
+  body.hdr-ink .chrome{color:var(--ink)}
+  body.hdr-ink .chrome .badge,body.hdr-ink .chrome .topnav{filter:none}
+  body.hdr-ink .badge text{fill:var(--ink)}
+  body.hdr-ink .badge .mark path{stroke:var(--ink)}
+  .sprog,.scue{filter:drop-shadow(0 1px 6px rgba(6,16,28,.45));transition:opacity .8s,color .35s}
+  body.ftr-ink .sprog,body.ftr-ink .scue{color:var(--ink);filter:none}
+}
+/* display capitals on photos: firmer edges so the thin condensed strokes stay readable */
+.quote p,.quote .mark,.night .q,.grow .after p,.clouds .cap .d,.p-title,.amen li,.p-hero .p-title *{text-shadow:0 2px 22px rgba(6,16,28,.55),0 0 2px rgba(6,16,28,.45)}
+@media (max-width:760px){
+  .amen li{opacity:.6}
+  .amen li.on{opacity:1}
+  .p-feat .pinwrap::after{background:linear-gradient(180deg,rgba(5,12,22,.72) 0%,rgba(5,12,22,.5) 45%,rgba(5,12,22,.15) 70%,rgba(5,12,22,.6) 100%)}
+}
 </style>
 
 <div class="chrome">
@@ -2171,9 +2192,30 @@ const scueKick = () => { if (scueIdle){ scueIdle = false; scueSync(); } clearTim
 ['scroll','wheel','touchstart','pointerdown','keydown'].forEach(ev => addEventListener(ev, scueKick, { passive:true }));
 scueKick(); setTimeout(scueSync, 3200);
 const sprogEl = document.querySelector('.sprog'), sprogF = sprogEl.querySelector('.f'), sprogN = sprogEl.querySelector('b');
+
+// phones: pick header / scroll-ring colour from what is underneath (light paper -> ink, photos -> white)
+let toneT = 0;
+const isLightAt = y => {
+  for (const el of document.elementsFromPoint(innerWidth/2, y)){
+    if (el.closest('.chrome,.sprog,.scue,.grain,.cursor,.bkbar')) continue;
+    if (el.tagName === 'IMG' || el.tagName === 'CANVAS' || el.tagName === 'IFRAME') return false;
+    const cs = getComputedStyle(el);
+    if (cs.backgroundImage && cs.backgroundImage !== 'none' && cs.backgroundImage.includes('url(')) return false;
+    const m = cs.backgroundColor.match(/[\d.]+/g);
+    if (m && (m[3] === undefined || +m[3] > .5)){ const [r,g,b] = m.map(Number); return (.2126*r + .7152*g + .0722*b) / 255 > .6; }
+  }
+  return false;
+};
+function syncTone(){
+  if (innerWidth >= 760){ document.body.classList.remove('hdr-ink','ftr-ink'); return; }
+  const now = performance.now(); if (now - toneT < 120) return; toneT = now;
+  document.body.classList.toggle('hdr-ink', isLightAt(48));
+  document.body.classList.toggle('ftr-ink', isLightAt(innerHeight - 40));
+}
+
 function frame(){
   const vh = innerHeight;
-  placeChrome();
+  placeChrome(); syncTone();
   document.body.classList.toggle('scrolled', scrollY > innerHeight*.5 || homeEl.hidden && scrollY > 40);
   { const sw = document.getElementById('stage-wrap'), r = sw.getBoundingClientRect(), len = sw.offsetHeight - innerHeight;
     document.body.classList.toggle('onmap', !homeEl.hidden && len > 0 && -r.top / len > .55 && r.bottom > innerHeight*.5); }
