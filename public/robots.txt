@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://presidential-group.skoutioannis.workers.dev/sitemap.xml
+Sitemap: https://presidentialgroup.gr/sitemap.xml
