@@ -102,7 +102,7 @@ def jsonld(seo, site, slug=None, lang="el"):
             "hasMap": p.get("map") or f"https://www.google.com/maps/search/?api=1&query={p['lat']},{p['lon']}",
             "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": a, "value": True}
                                for a in p["amenities"]],
-            "sameAs": [p["booking"]],
+            "sameAs": [p["booking"]] + ([p["instagram"]] if p.get("instagram") else []),
             "parentOrganization": {"@id": site + "#org"},
         }
 

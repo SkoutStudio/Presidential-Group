@@ -131,7 +131,7 @@ def page(seo, cfg, site, base_path, noindex_site):
     big = json.dumps([[wb(f, 2400), alt_for(f)] for f in cfg["gallery"]], ensure_ascii=False)
     feats = ["Infinity πισίνα με θέα", "Πρόσβαση στη θάλασσα", "Αιωνόβιος ελαιώνας", "Γυμναστήριο", "Game room",
              "Τραπεζαρία δίπλα στην πισίνα"]
-    dist = [("Αεροδρόμιο Μυτιλήνης", "11 χλμ"), ("Μονή Αγίου Ραφαήλ", "15 χλμ"), ("Πλωμάρι", "45 χλμ"),
+    dist = [("Αεροδρόμιο Μυτιλήνης", "8 χλμ"), ("Μονή Αγίου Ραφαήλ", "15 χλμ"), ("Πλωμάρι", "45 χλμ"),
             ("Μόλυβος", "62 χλμ")]
     perk = (f'<div class="perk"><b>Προνόμιο απευθείας κράτησης · {esc(cfg["code"])}</b>{esc(cfg["perk"])}</div>'
             if cfg.get("perk") else "")
@@ -243,8 +243,7 @@ def page(seo, cfg, site, base_path, noindex_site):
 <label class="full">Τηλέφωνο<input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
 <label class="full">Κάτι που θέλετε να γνωρίζουμε<textarea name="msg" placeholder="π.χ. επέτειος, ώρα άφιξης, μεταφορά από το αεροδρόμιο"></textarea></label>
 <div class="err full" id="err" role="alert"></div>
-<button class="btn wa full" type="submit">Αποστολή μέσω Viber</button>
-{mail_btn}
+<button class="btn full" type="submit">Αποστολή με email</button>
 <p class="fine full">Δεν γίνεται χρέωση. Η κράτηση επιβεβαιώνεται μόνο αφού συμφωνήσουμε.</p>
 </form>
 </div>
@@ -301,7 +300,7 @@ function send(via){{
     const go = () => {{ err.textContent = 'Το μήνυμα αντιγράφηκε: επικολλήστε το στη συνομιλία Viber που ανοίγει.'; location.href = 'viber://chat?number=%2B' + C.vb; }};
     navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(m).then(go, go) : go(); }}
 }}
-f.addEventListener('submit', ev => {{ ev.preventDefault(); send('viber'); }});
+f.addEventListener('submit', ev => {{ ev.preventDefault(); send(C.email ? 'email' : 'viber'); }});
 const vm = document.getElementById('viaMail'); if (vm) vm.addEventListener('click', () => send('email'));
 
 // gallery viewer
