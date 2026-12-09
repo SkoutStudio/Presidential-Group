@@ -1,5 +1,5 @@
 const MAIN = "presidentialgroup.gr";
-const REDIRECT = new Set(["www.presidentialgroup.gr"]);
+const REDIRECT = new Set(["www.presidentialgroup.gr", "presidential-group.skoutioannis.workers.dev"]);
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
