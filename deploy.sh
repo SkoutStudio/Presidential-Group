@@ -19,7 +19,7 @@ python3 build.py --site "$SITE" --out "$OUT/public"
 # Small worker in front of the static files: sends the www host (and any host in
 # REDIRECT_HOSTS) to the main domain with a 301, and serves the files otherwise.
 HOST="$(python3 -c 'import sys,urllib.parse;print(urllib.parse.urlparse(sys.argv[1]).hostname)' "$SITE")"
-REDIRECT_HOSTS="${REDIRECT_HOSTS:-www.$HOST}"
+REDIRECT_HOSTS="${REDIRECT_HOSTS:-www.$HOST presidential-group.skoutioannis.workers.dev}"
 python3 - "$HOST" "$REDIRECT_HOSTS" > "$OUT/worker.js" <<'PY'
 import json, sys
 host, extra = sys.argv[1], sys.argv[2].split()
