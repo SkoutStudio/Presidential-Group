@@ -1545,7 +1545,8 @@ async function initMap(){
     const g = c.getContext('2d'); g.drawImage(i,0,0); const d = g.getImageData(0,0,c.width,c.height).data, W = c.width, H = c.height;
     return (u,v) => { const x = clamp(u,0,1)*(W-1), y = clamp(v,0,1)*(H-1), x0 = x|0, y0 = y|0, x1 = Math.min(W-1,x0+1), y1 = Math.min(H-1,y0+1), fx = x-x0, fy = y-y0, P = (a,b) => d[(b*W+a)*4]/255;
       return (P(x0,y0)*(1-fx)+P(x1,y0)*fx)*(1-fy) + (P(x0,y1)*(1-fx)+P(x1,y1)*fx)*fy; }; };
-  const HEIGHT = { lemnos: await sampler(HF.lemnos_h), lesvos: await sampler(HF.lesvos_h) };
+  const breathe = () => new Promise(r => setTimeout(r, 0));
+  const HEIGHT = { lemnos: await sampler(HF.lemnos_h) }; await breathe(); HEIGHT.lesvos = await sampler(HF.lesvos_h); await breathe();
   const tl = new THREE.TextureLoader(), TX = {};
   await Promise.all(['lemnos_tex','lesvos_tex','lemnos_a','lesvos_a','lemnos_ring','lesvos_ring','clouds'].map(async k => {
     const tex = await tl.loadAsync(HF[k]); if (/tex|clouds/.test(k)) tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; TX[k] = tex; }));
@@ -1569,19 +1570,19 @@ async function initMap(){
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(1200,1200), seaMat); sea.rotation.x = -Math.PI/2; sea.renderOrder = -1; scene.add(sea);
   const BASE = .9, HS = { lemnos:2.4, lesvos:3.6 }, SEG = innerWidth < 760 ? 120 : 220;
   islandTerrain = {};
-  const islandMesh = (name, coords) => {
+  const islandMesh = async (name, coords) => {
     const M = HF.meta[name], g = new THREE.Group();
     // rock base (exact coastline), thin cliffs
     const pts = coords.map(([lo,la]) => { const [x,z] = proj(lo,la); return new THREE.Vector2(x,-z); });
     const curve = new THREE.SplineCurve(pts), sm = curve.getSpacedPoints(Math.max(240, pts.length*3));
     const geo = new THREE.ExtrudeGeometry(new THREE.Shape(sm), { depth:BASE-.35, bevelEnabled:true, bevelThickness:.35, bevelSize:.3, bevelSegments:4, curveSegments:4 });
-    geo.rotateX(-Math.PI/2); geo.computeVertexNormals();
+    geo.rotateX(-Math.PI/2); geo.computeVertexNormals(); await breathe();
     const rock = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color:0x8f7759, roughness:.95 })); rock.castShadow = rock.receiveShadow = true; g.add(rock);
     // AI terrain: displaced on the CPU from the Higgsfield heightmap so the sun lights real relief
     const tg = new THREE.PlaneGeometry(M.span, M.span, SEG, SEG); tg.rotateX(-Math.PI/2);
     const pos = tg.attributes.position, hs = HEIGHT[name];
     for (let i = 0; i < pos.count; i++){ const u = pos.getX(i)/M.span + .5, v = pos.getZ(i)/M.span + .5; pos.setY(i, hs(u,v)*HS[name]); }
-    tg.computeVertexNormals();
+    tg.computeVertexNormals(); await breathe();
     const terr = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ map:TX[name+'_tex'], alphaMap:TX[name+'_a'], alphaTest:.5, roughness:.9 }));
     terr.position.set(M.x0 + M.span/2, BASE + .04, M.z0 + M.span/2); terr.castShadow = terr.receiveShadow = true; g.add(terr);
     // turquoise shallows from the same satellite texture, feathered out from the coast
@@ -1593,8 +1594,8 @@ async function initMap(){
     islandTerrain[name] = { M, hs, top:BASE + .04, scale:HS[name] };
     return g;
   };
-  const lem = islandMesh('lemnos', ISLANDS.lemnos); await new Promise(r => setTimeout(r, 0));
-  const les = islandMesh('lesvos', ISLANDS.lesvos); scene.add(lem, les);
+  const lem = await islandMesh('lemnos', ISLANDS.lemnos); await breathe();
+  const les = await islandMesh('lesvos', ISLANDS.lesvos); scene.add(lem, les);
   const groundY = (name, x, z) => { const T = islandTerrain[name]; return T.top + T.hs((x-T.M.x0)/T.M.span, (z-T.M.z0)/T.M.span)*T.scale; };
   // drifting clouds (Higgsfield) the camera descends through
   const cloudTex = TX.clouds;
@@ -2280,7 +2281,9 @@ function frame(){
   rises.forEach(([el, r]) => { if (r.top < vh*1.2 && r.bottom > -vh*.2){ const k = clamp((vh - r.top)/(vh*.6)); (el.parentElement || el).style.setProperty('--rise', ((1-ease(k))*(innerWidth < 760 ? 36 : 70))+'px'); } });
 }
 let dirty = true;
-addEventListener('scroll', () => { dirty = true; }, { passive:true });
+let lastScroll = 0;
+addEventListener('scroll', () => { dirty = true; lastScroll = performance.now(); }, { passive:true });
+const slow = { n:0, sum:0, last:0, done:false };
 function resize(){
   heroWordFS = 0; hzTrack.__sw = 0; document.querySelectorAll('.pg-track').forEach(x => x.__sw = 0); dirty = true;
   if (renderer){ const cw = canvas.clientWidth || innerWidth, ch = canvas.clientHeight || innerHeight; renderer.setSize(cw, ch, false); camera.aspect = cw/ch; camera.fov = innerWidth < 760 ? 55 : 38; camera.updateProjectionMatrix();
@@ -2295,8 +2298,11 @@ function loop(now){
   // phones: the North Aegean strip glides after the finger instead of stepping with every scroll event
   { const dt = Math.min(48, now - (hzLast || now)); hzLast = now;
     if (hzC !== null && hzC !== hzT){ hzC += (hzT - hzC) * (1 - Math.pow(.78, dt/16.7)); if (Math.abs(hzT - hzC) < .3) hzC = hzT; hzTrack.style.setProperty('--tx', hzC.toFixed(2)+'px'); } }
-  const moving = tween || dragging || cloudIn < 1 || Math.abs(par.x - parLast.x) + Math.abs(par.y - parLast.y) > .0005;
-  if (renderer && rig.target && mapVisible && (moving || ++tick % (innerWidth < 760 ? 3 : 2) === 0)){
+  const scrolling = now - lastScroll < 160;   // while the page scrolls, the map only renders when its camera moves
+  const moving = tween || dragging || (!scrolling && (cloudIn < 1 || Math.abs(par.x - parLast.x) + Math.abs(par.y - parLast.y) > .0005));
+  if (renderer && rig.target && mapVisible && (moving || (!scrolling && ++tick % (innerWidth < 760 ? 3 : 2) === 0))){
+    if (tween && !slow.done){ if (slow.last){ slow.sum += now - slow.last; if (++slow.n === 40){ slow.done = true;
+        if (slow.sum/40 > 22){ const pr = renderer.getPixelRatio(), lo = innerWidth < 760 ? .85 : 1; if (pr > lo){ renderer.setPixelRatio(Math.max(lo, pr*.75)); resize(); } } } } slow.last = now; } else slow.last = 0;
     parLast.x = par.x; parLast.y = par.y;
     seaMat.uniforms.t.value = now/1000;
     PROPS.forEach((p,i) => { const s = (p.hl ? 2.2 : 1) + .25*Math.sin(now/500 + i); p.disk.scale.set(s,s,s); });
