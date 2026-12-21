@@ -15,6 +15,7 @@ ROOT = Path(__file__).parent
 GUIDES_ENABLED = False   # travel guides (src/guides.json) are off for now; set True to publish lemnos/ and lesvos/ again
 SRC = ROOT / "src"
 DEFAULT_SITE = "https://skoutstudio.github.io/Presidential-Group/"
+MAIN_SITE = "https://presidentialgroup.gr/"   # the real domain: copies elsewhere (GitHub Pages) point search engines and visitors here
 
 
 def esc(s):
@@ -133,6 +134,11 @@ def head(seo, site, slug, noindex, base_path, lang="el"):
     other = [l for l in LANG_DIR if l != lang][0]
     img = site + f"assets/og/{slug or 'home'}.jpg"
     robots = "noindex, nofollow" if noindex else "index, follow, max-image-preview:large"
+    mirror = ""
+    if not noindex and site != MAIN_SITE:                   # a copy of the live site: canonical + redirect to the domain
+        url = MAIN_SITE + LANG_DIR[lang] + tail
+        mirror = (f'<script>if(/\\.github\\.io$/.test(location.hostname))location.replace({json.dumps(MAIN_SITE)}'
+                  f'+location.pathname.replace({json.dumps(base_path)},"")+location.search+location.hash)</script>\n')
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -142,7 +148,7 @@ def head(seo, site, slug, noindex, base_path, lang="el"):
 <meta name="description" content="{esc(d['description'])}">
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{url}" data-site="{page_site}">
-{alts}
+{mirror}{alts}
 <meta name="theme-color" content="#0b1f36">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{esc(seo['brand'])}">
@@ -370,6 +376,7 @@ def residence_pages(out, lang, seo, site, base_path, hf, noindex):
             frag = pre.read_text(encoding="utf-8").replace("/Presidential-Group/", base_path)
             body = (body.replace(f'<main lang="{lang}" id="home">', f'<main lang="{lang}" id="home" hidden>', 1)
                         .replace(f'<main lang="{lang}" id="prop" hidden></main>', f'<main lang="{lang}" id="prop">{frag}</main>', 1))
+            body = body.replace('<h1 class="title">', '<div class="title">', 1).replace('<span class="sc">Group</span></h1>', '<span class="sc">Group</span></div>', 1)  # one h1: the residence name
             body = body.replace(f'class="lang-sw" href="{base_path}{LANG_DIR[alt_lang]}"', f'class="lang-sw" href="{base_path}{LANG_DIR[alt_lang]}{slug}/"')
         (out / slug).mkdir(exist_ok=True)
         (out / slug / "index.html").write_text(head(seo, site, slug, noindex, base_path, lang) + body + "\n</body>\n</html>\n", encoding="utf-8")
@@ -424,17 +431,22 @@ a{{color:#e7d3a4}}h1{{font-weight:400;font-size:40px;margin:0 0 12px}}</style></
 """, encoding="utf-8")
 
     today = datetime.date.today().isoformat()
-    if args.noindex:
+    if args.noindex or site != MAIN_SITE:                    # demo or mirror copy: no sitemap, the domain has the real one
         (out / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
         if (out / "sitemap.xml").exists():
             (out / "sitemap.xml").unlink()
     else:
-        urls = [site] + [site + s + "/" for s in seo["pages"]] + [site + k + "/" for k in guides]
-        urls += [site + "en/"] + [site + "en/" + s + "/" for s in seo["pages"]]
+        def entry(u, tail=None):                              # tail: page with a Greek and an English version
+            alts = "" if tail is None else "".join(
+                f'<xhtml:link rel="alternate" hreflang="{l}" href="{site}{p}{tail}"/>' for l, p in LANG_DIR.items()
+            ) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{site}{tail}"/>'
+            return f"  <url><loc>{u}</loc><lastmod>{today}</lastmod>{alts}</url>\n"
+        tails = [""] + [s + "/" for s in seo["pages"]]
+        rows = [entry(site + p + t, t) for p in LANG_DIR.values() for t in tails]
+        rows += [entry(site + k + "/") for k in guides]
         (out / "sitemap.xml").write_text(
-            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls)
-            + "</urlset>\n", encoding="utf-8")
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "".join(rows) + "</urlset>\n", encoding="utf-8")
         (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {site}sitemap.xml\n", encoding="utf-8")
     print("built", out, "site", site, "noindex" if args.noindex else "indexed")
 
