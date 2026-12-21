@@ -34,7 +34,7 @@ python3 build.py
 python3 build.py --site https://skoutstudio.github.io/Presidential-Group-Demo/ --noindex --out ../presidential-group-demo
 ```
 
-Όταν αποκτηθεί δικό του domain, αλλάζει μόνο το `DEFAULT_SITE` στο `build.py`.
+Το κανονικό domain είναι το `MAIN_SITE` στο `build.py` (https://presidentialgroup.gr/). Το αντίγραφο στο GitHub Pages (`python3 build.py` χωρίς `--site`) δείχνει με canonical στο domain, στέλνει τους επισκέπτες εκεί και δεν έχει δικό του sitemap, ώστε η Google να βλέπει μόνο το presidentialgroup.gr.
 
 ## Τοπική προβολή
 
